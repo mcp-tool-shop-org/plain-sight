@@ -6,6 +6,7 @@ sidecar/template contract, path expansion, and CLI argument parsing. Every
 test here must pass on a bare checkout with only the dev dependencies.
 """
 
+import asyncio
 import importlib
 import json
 import logging
@@ -967,3 +968,90 @@ class TestP902RevisionOnPayloads:
         assert r["revision_resolved"] == "abc123"
         b = server_mod.describe_batch(image_paths=[str(img)], write_sidecars=False)
         assert b["revision_resolved"] == "abc123"
+
+
+# ---------------------------------------------------------------------------
+# M8ven tool annotations — tools/list must emit all four explicit boolean
+# hints on 100% of registered tools, with behavior-accurate values.
+# ---------------------------------------------------------------------------
+
+# The four explicit boolean hints every registered MCP tool must declare.
+REQUIRED_HINTS = ("readOnlyHint", "destructiveHint", "idempotentHint", "openWorldHint")
+
+# Behavior-accurate expectation per tool (see the per-tool audit in
+# server.py): only describe_batch writes .txt sidecars / a manifest / mkdirs
+# an out_dir and can replace existing files, so it is the sole non-read-only,
+# destructive, non-idempotent tool. Everything runs the local Florence-2 model
+# against caller-supplied local paths, so no tool reaches an open world of
+# arbitrary URLs/APIs -> openWorldHint is False everywhere.
+EXPECTED_ANNOTATIONS = {
+    "describe_image": {"readOnlyHint": True,  "destructiveHint": False, "idempotentHint": True,  "openWorldHint": False},
+    "describe_batch": {"readOnlyHint": False, "destructiveHint": True,  "idempotentHint": False, "openWorldHint": False},
+    "read_text":      {"readOnlyHint": True,  "destructiveHint": False, "idempotentHint": True,  "openWorldHint": False},
+    "sight_status":   {"readOnlyHint": True,  "destructiveHint": False, "idempotentHint": True,  "openWorldHint": False},
+    "sight_selftest": {"readOnlyHint": True,  "destructiveHint": False, "idempotentHint": True,  "openWorldHint": False},
+}
+
+
+def _list_tools_via_mcp():
+    """The tools/list payload. Introspection only -- never loads the model."""
+    import plain_sight.server as server_mod
+
+    return asyncio.run(server_mod.mcp.list_tools())
+
+
+def _wire_hints(tool) -> dict:
+    """The camelCase annotation dict exactly as tools/list serializes it."""
+    ann = tool.annotations
+    assert ann is not None, f"{tool.name}: ToolAnnotations missing entirely"
+    return ann.model_dump(by_alias=True)
+
+
+class TestToolAnnotations:
+    """M8ven: every registered MCP tool declares all four explicit boolean
+    hints and tools/list emits them with behavior-accurate values.
+
+    Would have caught: a bare ``@mcp.tool`` with no annotations, a missing or
+    unset (None, non-explicit) hint, or a read-only/destructive mislabel of
+    the file-writing describe_batch (the Anti-Caution failure mode).
+    """
+
+    def test_exactly_the_five_tools_are_registered(self):
+        names = {t.name for t in _list_tools_via_mcp()}
+        assert names == set(EXPECTED_ANNOTATIONS), names
+
+    def test_every_tool_declares_annotations(self):
+        missing = [t.name for t in _list_tools_via_mcp() if t.annotations is None]
+        assert not missing, f"tools with no ToolAnnotations: {missing}"
+
+    def test_tools_list_emits_all_four_explicit_boolean_hints_on_every_tool(self):
+        tools = _list_tools_via_mcp()
+        assert tools, "no tools registered"
+        covered = 0
+        for t in tools:
+            hints = _wire_hints(t)
+            for key in REQUIRED_HINTS:
+                assert key in hints, f"{t.name}: tools/list omits {key}"
+                assert isinstance(hints[key], bool), (
+                    f"{t.name}: {key} is {hints[key]!r}, not an explicit bool"
+                )
+            covered += 1
+        # 100% coverage: every registered tool carried all four explicit hints.
+        assert covered == len(tools) == len(EXPECTED_ANNOTATIONS)
+
+    def test_hint_values_are_behavior_accurate(self):
+        for t in _list_tools_via_mcp():
+            hints = _wire_hints(t)
+            got = {k: hints[k] for k in REQUIRED_HINTS}
+            assert got == EXPECTED_ANNOTATIONS[t.name], (
+                f"{t.name}: {got} != {EXPECTED_ANNOTATIONS[t.name]}"
+            )
+
+    def test_only_the_file_writing_tool_is_not_read_only(self):
+        # Anti-Caution: the sole handler that writes files / mutates state
+        # (describe_batch) must be the sole readOnlyHint=False tool.
+        not_read_only = {
+            t.name for t in _list_tools_via_mcp()
+            if _wire_hints(t)["readOnlyHint"] is False
+        }
+        assert not_read_only == {"describe_batch"}, not_read_only

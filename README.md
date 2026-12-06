@@ -12,6 +12,8 @@
   <a href="https://mcp-tool-shop-org.github.io/plain-sight/"><img src="https://img.shields.io/badge/landing-page-22d3ee.svg" alt="Landing Page"></a>
 </p>
 
+[![M8ven Score](https://m8ven.ai/badge/mcp/mcp-tool-shop-org/plain-sight)](https://m8ven.ai/mcp/mcp-tool-shop-org/plain-sight?s=readme)
+
 **Version:** 1.1.0
 
 **An AI says what it sees.** Generative image describer — MCP server + CLI wrapping

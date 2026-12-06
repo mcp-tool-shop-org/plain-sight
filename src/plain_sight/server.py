@@ -23,6 +23,7 @@ from typing import Annotated
 
 from fastmcp import FastMCP
 from fastmcp.exceptions import ToolError
+from mcp.types import ToolAnnotations
 from pydantic import Field
 
 from plain_sight.engine import (
@@ -136,7 +137,17 @@ def _ensure_model() -> None:
 # Tools
 # ---------------------------------------------------------------------------
 
-@mcp.tool
+@mcp.tool(
+    # Pure read: opens one image and returns prose. No subprocess, no file
+    # writes/deletes, no temp files. Deterministic decoding -> repeat-safe.
+    # Local model + local image path only (no arbitrary URLs/APIs reached).
+    annotations=ToolAnnotations(
+        readOnlyHint=True,
+        destructiveHint=False,
+        idempotentHint=True,
+        openWorldHint=False,
+    ),
+)
 def describe_image(
     image_path: Annotated[str, Field(description="Absolute path to the image file")],
     detail: Annotated[str, Field(description="Detail tier: 'low' (one sentence), 'medium' (a few sentences), 'high' (full paragraph — default)")] = "high",
@@ -176,7 +187,19 @@ def describe_image(
     }
 
 
-@mcp.tool
+@mcp.tool(
+    # Writer: creates .txt sidecars (and an optional JSON manifest), mkdir's
+    # out_dir, and can replace existing files (overwrite=True re-captions; the
+    # manifest is rewritten with a fresh timestamp each run) -> NOT read-only,
+    # may be destructive, not idempotent. Still local-only: local model +
+    # caller-supplied local paths, no arbitrary URLs/APIs.
+    annotations=ToolAnnotations(
+        readOnlyHint=False,
+        destructiveHint=True,
+        idempotentHint=False,
+        openWorldHint=False,
+    ),
+)
 def describe_batch(
     image_paths: Annotated[list[str], Field(description="List of absolute image file paths (max 100)")],
     detail: Annotated[str, Field(description="Detail tier: 'low' | 'medium' | 'high' (default)")] = "high",
@@ -331,7 +354,17 @@ def describe_batch(
     }
 
 
-@mcp.tool
+@mcp.tool(
+    # Pure read: opens one image and returns OCR text. No subprocess, no file
+    # writes/deletes, no temp files. Deterministic -> repeat-safe. Local model
+    # + local image path only (no arbitrary URLs/APIs reached).
+    annotations=ToolAnnotations(
+        readOnlyHint=True,
+        destructiveHint=False,
+        idempotentHint=True,
+        openWorldHint=False,
+    ),
+)
 def read_text(
     image_path: Annotated[str, Field(description="Absolute path to the image file")],
     max_new_tokens: Annotated[int | None, Field(description="Generation length cap (default 1024, max 4096)")] = None,
@@ -363,7 +396,17 @@ def read_text(
     }
 
 
-@mcp.tool
+@mcp.tool(
+    # Pure read: reports engine/version state. Never loads the model, reads no
+    # images, writes/deletes nothing, runs no subprocess, makes no network
+    # call. Repeated calls have no effect on the environment.
+    annotations=ToolAnnotations(
+        readOnlyHint=True,
+        destructiveHint=False,
+        idempotentHint=True,
+        openWorldHint=False,
+    ),
+)
 def sight_status() -> dict:
     """Check plain-sight server status.
 
@@ -389,7 +432,17 @@ def sight_status() -> dict:
     return result
 
 
-@mcp.tool
+@mcp.tool(
+    # Pure read: describes the bundled reference images and returns checks. May
+    # load the model (a one-time local weight cache, not user-facing state) but
+    # writes no files, deletes nothing, runs no subprocess. Local-only.
+    annotations=ToolAnnotations(
+        readOnlyHint=True,
+        destructiveHint=False,
+        idempotentHint=True,
+        openWorldHint=False,
+    ),
+)
 def sight_selftest() -> dict:
     """Self-test: describe the bundled reference images and confirm the
     outputs are sane (non-trivial, on-subject, tier ordering holds) — proves

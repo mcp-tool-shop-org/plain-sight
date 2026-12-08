@@ -12,7 +12,6 @@ import os
 from pathlib import Path
 
 import pytest
-
 from PIL import Image, ImageDraw
 
 from plain_sight.engine import Florence2Engine

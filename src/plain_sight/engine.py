@@ -52,10 +52,10 @@ def configure_logging(default_level: str = "WARNING") -> int:
     raw = os.environ.get("PLAIN_SIGHT_LOG_LEVEL")
     name = raw.strip().upper() if raw and raw.strip() else default_level.strip().upper()
     level = getattr(logging, name, None)
-    if not isinstance(level, int):
+    if not isinstance(level, int) or isinstance(level, bool):
         fallback_name = default_level.strip().upper()
         level = getattr(logging, fallback_name, logging.WARNING)
-        if not isinstance(level, int):
+        if not isinstance(level, int) or isinstance(level, bool):
             level = logging.WARNING
     logger.setLevel(level)
     if not logger.handlers:
@@ -88,9 +88,10 @@ DEFAULT_DEVICE = os.environ.get(
 )
 # fp16 on CUDA by default (the verified cloud contract runs fp16); full
 # precision on CPU. "float32"/"none" forces full precision on CUDA too.
-DEFAULT_DTYPE = os.environ.get(
-    "PLAIN_SIGHT_DTYPE", "float16" if DEFAULT_DEVICE.startswith("cuda") else None
-)
+_DEFAULT_DTYPE_FALLBACK = "float16" if DEFAULT_DEVICE.startswith("cuda") else None
+DEFAULT_DTYPE = os.environ.get("PLAIN_SIGHT_DTYPE")
+if DEFAULT_DTYPE is None:
+    DEFAULT_DTYPE = _DEFAULT_DTYPE_FALLBACK
 
 MAX_NEW_TOKENS_CEILING = 4096  # mirrors the Florence2Run node's schema max
 try:
@@ -259,7 +260,7 @@ class Florence2Engine:
         if value is None:
             return DEFAULT_MAX_NEW_TOKENS
         if not isinstance(value, int) or isinstance(value, bool):
-            raise ValueError("max_new_tokens must be an integer")
+            raise ValueError("max_new_tokens must be an integer")  # noqa: TRY004
         if not (1 <= value <= MAX_NEW_TOKENS_CEILING):
             raise ValueError(
                 f"max_new_tokens must be between 1 and {MAX_NEW_TOKENS_CEILING}"
@@ -269,10 +270,17 @@ class Florence2Engine:
     @staticmethod
     def _validate_image_path(image_path: str) -> Path:
         """Check the path names a real file — before the model loads."""
+        if not isinstance(image_path, str) or not image_path or "\x00" in image_path:
+            raise ValueError(f"Invalid image path: {image_path!r}")
         path = Path(image_path)
-        if path.exists() and not path.is_file():
+        try:
+            exists = path.exists()
+            is_file = path.is_file()
+        except OSError as exc:
+            raise ValueError(f"Invalid image path: {image_path}") from exc
+        if exists and not is_file:
             raise FileNotFoundError(f"Path is not a file: {image_path}")
-        if not path.is_file():
+        if not is_file:
             raise FileNotFoundError(f"Image not found: {image_path}")
         return path
 
@@ -280,10 +288,18 @@ class Florence2Engine:
     def _open_image(path: Path) -> Image.Image:
         """Open a validated path as RGB, with actionable errors."""
         try:
-            return Image.open(path).convert("RGB")
-        except Image.DecompressionBombError:
-            raise ValueError(f"Image too large (possible decompression bomb): {path}")
-        except (Image.UnidentifiedImageError, OSError) as exc:
+            with Image.open(path) as img:
+                return img.convert("RGB")
+        except (Image.DecompressionBombError, Image.DecompressionBombWarning):
+            raise ValueError(f"Image too large (possible decompression bomb): {path}") from None
+        except (
+            Image.UnidentifiedImageError,
+            OSError,
+            SyntaxError,
+            EOFError,
+            ValueError,
+            UserWarning,
+        ) as exc:
             raise ValueError(
                 f"Cannot open image (corrupt or unsupported format): {path}"
             ) from exc

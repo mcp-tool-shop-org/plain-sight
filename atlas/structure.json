@@ -9,12 +9,20 @@
       "externals": 0,
       "files": [
         {
-          "hash": "2c5c418a3727d65ecbc523d3737760c271b4b18e2cb2cabc53da58de55894b26",
+          "hash": "bbf9909a1bb4797b193ff7b70b2d93c29eaff593c2f0b1c9f6aa46e804e8da6c",
+          "path": ".github/dependabot.yml"
+        },
+        {
+          "hash": "048ab6beea76774055faf6aee5b871d9db7b746586b8663b0427dd7645948bec",
           "path": ".github/workflows/ci.yml"
         },
         {
-          "hash": "fe1db5f18ca42c6e2363f0860db9c117b03a6bff39b375189f7c9d2f1882b4a1",
+          "hash": "b392bd09648b7c3b6d879ba3c5c0abdbc22fa3cef7add619675d51f63daa9cae",
           "path": ".github/workflows/pages.yml"
+        },
+        {
+          "hash": "90dc1896b3b53312fdec71e4fd0a76e2c474ca49baf9ffd76527c43daaf573ed",
+          "path": ".github/workflows/scorecard.yml"
         }
       ],
       "globs": [
@@ -25,6 +33,109 @@
       "origin": "authored",
       "role": "config",
       "testedBy": 0,
+      "unresolvedSites": 0
+    },
+    {
+      "dynamicReads": 3,
+      "dynamicSpawns": 0,
+      "dynamicSpawnsInTests": 0,
+      "dynamicWrites": 1,
+      "entryPoints": [],
+      "externals": 0,
+      "files": [
+        {
+          "hash": "52541888a26a812d771a1ae488ac557aa9183870ba00e8265be46a3e581a24db",
+          "noStatements": true,
+          "path": "fuzz/__init__.py"
+        },
+        {
+          "exports": [
+            "TestOneInput",
+            "main"
+          ],
+          "failurePaths": [
+            {
+              "kind": "except",
+              "line": 34
+            },
+            {
+              "in": "_fuzz_cli",
+              "kind": "except",
+              "line": 215
+            },
+            {
+              "in": "_fuzz_mcp_boundaries",
+              "kind": "raise",
+              "line": 247
+            },
+            {
+              "in": "_fuzz_mcp_boundaries",
+              "kind": "raise",
+              "line": 251
+            },
+            {
+              "in": "_fuzz_mcp_boundaries",
+              "kind": "raise",
+              "line": 255
+            },
+            {
+              "in": "_fuzz_mcp_boundaries",
+              "kind": "raise",
+              "line": 259
+            },
+            {
+              "in": "_fuzz_mcp_boundaries",
+              "kind": "raise",
+              "line": 263
+            },
+            {
+              "in": "_fuzz_mcp_boundaries",
+              "kind": "raise",
+              "line": 268
+            },
+            {
+              "in": "_fuzz_mcp_boundaries",
+              "kind": "raise",
+              "line": 272
+            },
+            {
+              "in": "main",
+              "kind": "raise",
+              "line": 302
+            }
+          ],
+          "hash": "2c34a85f5812a6b81e2eb36cb9106bae39f1dd000921d2f025c0927725ec1c26",
+          "importOrder": [
+            "src/plain_sight/__init__.py",
+            "src/plain_sight/server.py",
+            "src/plain_sight/cli.py",
+            "src/plain_sight/engine.py",
+            "src/plain_sight/sidecars.py"
+          ],
+          "importsFiles": [
+            "src/plain_sight/__init__.py",
+            "src/plain_sight/cli.py",
+            "src/plain_sight/engine.py",
+            "src/plain_sight/server.py",
+            "src/plain_sight/sidecars.py"
+          ],
+          "path": "fuzz/fuzz_plain_sight.py"
+        }
+      ],
+      "frameworks": [
+        "mcp"
+      ],
+      "globs": [
+        "fuzz/**"
+      ],
+      "importConfidence": "full",
+      "name": "fuzz",
+      "origin": "authored",
+      "role": "test",
+      "testRunners": [
+        "pytest"
+      ],
+      "testedBy": 1,
       "unresolvedSites": 0
     },
     {
@@ -42,6 +153,10 @@
         {
           "hash": "c4926e4eec0d659a95a712888e6d382ec02e20521e675d74562311ca7a00e371",
           "path": "CHANGELOG.md"
+        },
+        {
+          "hash": "7d4bbf29c075354d890b157a862e814739b42732ba0e5753b92d8e182f423e33",
+          "path": "CONTRIBUTING.md"
         },
         {
           "hash": "367e5141e4f5884e5791c4021f33a9faa958840a5decf44e1b273a87aad1c459",
@@ -68,7 +183,7 @@
           "path": "README.ja.md"
         },
         {
-          "hash": "5d55ca0a5f4b8e347e189cfdbc502cc6394d44eb39d258b91d31f7ebc4162a9f",
+          "hash": "dc127844c78eaaf9ed8b1de7de99a7d4ca43af972f58488d57074fb50d87341b",
           "path": "README.md"
         },
         {
@@ -84,7 +199,7 @@
           "path": "SCORECARD.md"
         },
         {
-          "hash": "1c36bf2ecc01a4cf316ab5094d81b787325bb33c931d929dd93a46b9df69eab6",
+          "hash": "51282b26174ac45bcfccfe737b17c5d508ec281c0c8f7531ff662437abf9031f",
           "path": "SECURITY.md"
         },
         {
@@ -96,8 +211,12 @@
           "path": "codecov.yml"
         },
         {
-          "hash": "8796222de0776277ec3cdfe1760b66860145d2d51f765b9cbdf5da65d21be58f",
+          "hash": "f5b80e67885048576cca37d2f8c064fe68fd5f68c1a12aa034e77ccede0897c2",
           "path": "pyproject.toml"
+        },
+        {
+          "hash": "8a9f630daa36b9238afa13217e7aa839e8974810edeee8f1db2de72dfd22811c",
+          "path": "uv.lock"
         },
         {
           "hash": "955ad2f59fe0e2ba7f03c1cc437efcbeb9b6062a23444089067016966cfe30b1",
@@ -446,30 +565,30 @@
             {
               "in": "_cmd_batch",
               "kind": "except",
-              "line": 301
+              "line": 302
             },
             {
               "in": "main",
               "kind": "except",
-              "line": 382
+              "line": 383
             },
             {
               "in": "main",
               "kind": "except",
-              "line": 385
+              "line": 386
             },
             {
               "in": "main",
               "kind": "except",
-              "line": 388
+              "line": 389
             },
             {
               "in": "main",
               "kind": "except",
-              "line": 395
+              "line": 396
             }
           ],
-          "hash": "af1119a2c9190ddd7711d22b3f37ecdcd07947fddd552d364402d814a782e940",
+          "hash": "456e5c8f5f70b2fb39f2d1a5cad93c3c1d101ba51ba9306b50a5ce717f0f6514",
           "importsFiles": [
             "src/plain_sight/__init__.py",
             "src/plain_sight/engine.py",
@@ -480,7 +599,7 @@
             {
               "calls": [
                 {
-                  "line": 86,
+                  "line": 87,
                   "name": "DETAIL_TASKS",
                   "passed": true,
                   "target": {
@@ -496,14 +615,14 @@
             {
               "calls": [
                 {
-                  "line": 177,
+                  "line": 178,
                   "name": "sidecar_path_for",
                   "target": {
                     "file": "src/plain_sight/sidecars.py"
                   }
                 },
                 {
-                  "line": 178,
+                  "line": 179,
                   "name": "sidecar_is_complete",
                   "target": {
                     "file": "src/plain_sight/sidecars.py"
@@ -518,12 +637,12 @@
             {
               "calls": [
                 {
-                  "line": 187,
+                  "line": 188,
                   "name": "describe",
                   "target": null
                 },
                 {
-                  "line": 194,
+                  "line": 195,
                   "name": "output_provenance",
                   "target": null
                 }
@@ -536,12 +655,12 @@
             {
               "calls": [
                 {
-                  "line": 203,
+                  "line": 204,
                   "name": "ocr",
                   "target": null
                 },
                 {
-                  "line": 205,
+                  "line": 206,
                   "name": "ocr_envelope",
                   "target": null
                 }
@@ -554,28 +673,28 @@
             {
               "calls": [
                 {
-                  "line": 215,
+                  "line": 216,
                   "name": "iter_image_files",
                   "target": {
                     "file": "src/plain_sight/sidecars.py"
                   }
                 },
                 {
-                  "line": 222,
+                  "line": 223,
                   "name": "find_sidecar_collisions",
                   "target": {
                     "file": "src/plain_sight/sidecars.py"
                   }
                 },
                 {
-                  "line": 238,
+                  "line": 239,
                   "name": "manifest_collides_with_sidecars",
                   "target": {
                     "file": "src/plain_sight/sidecars.py"
                   }
                 },
                 {
-                  "line": 177,
+                  "line": 178,
                   "name": "sidecar_path_for",
                   "target": {
                     "file": "src/plain_sight/sidecars.py"
@@ -583,60 +702,60 @@
                   "via": "_plan_counts"
                 },
                 {
-                  "line": 178,
+                  "line": 179,
                   "name": "sidecar_is_complete",
                   "target": {
                     "file": "src/plain_sight/sidecars.py"
                   },
                   "via": "_plan_counts"
-                },
-                {
-                  "line": 278,
-                  "name": "sidecar_path_for",
-                  "target": {
-                    "file": "src/plain_sight/sidecars.py"
-                  }
                 },
                 {
                   "line": 279,
+                  "name": "sidecar_path_for",
+                  "target": {
+                    "file": "src/plain_sight/sidecars.py"
+                  }
+                },
+                {
+                  "line": 280,
                   "name": "sidecar_is_complete",
                   "target": {
                     "file": "src/plain_sight/sidecars.py"
                   }
                 },
                 {
-                  "line": 288,
+                  "line": 289,
                   "name": "describe",
                   "target": null
                 },
                 {
-                  "line": 292,
+                  "line": 293,
                   "name": "compose_caption",
                   "target": {
                     "file": "src/plain_sight/sidecars.py"
                   }
                 },
                 {
-                  "line": 291,
+                  "line": 292,
                   "name": "write_sidecar_atomic",
                   "target": {
                     "file": "src/plain_sight/sidecars.py"
                   }
                 },
                 {
-                  "line": 317,
+                  "line": 318,
                   "name": "status",
                   "target": null
                 },
                 {
-                  "line": 318,
+                  "line": 319,
                   "name": "write_batch_manifest",
                   "target": {
                     "file": "src/plain_sight/sidecars.py"
                   }
                 },
                 {
-                  "line": 347,
+                  "line": 348,
                   "name": "output_provenance",
                   "target": null
                 }
@@ -649,7 +768,7 @@
             {
               "calls": [
                 {
-                  "line": 355,
+                  "line": 356,
                   "name": "status",
                   "target": null
                 }
@@ -662,7 +781,7 @@
             {
               "calls": [
                 {
-                  "line": 360,
+                  "line": 361,
                   "name": "selftest",
                   "target": null
                 }
@@ -675,14 +794,14 @@
             {
               "calls": [
                 {
-                  "line": 366,
+                  "line": 367,
                   "name": "configure_logging",
                   "target": {
                     "file": "src/plain_sight/engine.py"
                   }
                 },
                 {
-                  "line": 86,
+                  "line": 87,
                   "name": "DETAIL_TASKS",
                   "passed": true,
                   "target": {
@@ -691,38 +810,38 @@
                   "via": "build_parser"
                 },
                 {
-                  "line": 369,
+                  "line": 370,
                   "name": "Florence2Engine",
                   "target": {
                     "file": "src/plain_sight/engine.py"
                   }
                 },
                 {
-                  "line": 187,
+                  "line": 188,
                   "name": "describe",
                   "target": null,
                   "via": "_cmd_describe"
                 },
                 {
-                  "line": 194,
+                  "line": 195,
                   "name": "output_provenance",
                   "target": null,
                   "via": "_cmd_describe"
                 },
                 {
-                  "line": 203,
+                  "line": 204,
                   "name": "ocr",
                   "target": null,
                   "via": "_cmd_ocr"
                 },
                 {
-                  "line": 205,
+                  "line": 206,
                   "name": "ocr_envelope",
                   "target": null,
                   "via": "_cmd_ocr"
                 },
                 {
-                  "line": 215,
+                  "line": 216,
                   "name": "iter_image_files",
                   "target": {
                     "file": "src/plain_sight/sidecars.py"
@@ -730,7 +849,7 @@
                   "via": "_cmd_batch"
                 },
                 {
-                  "line": 222,
+                  "line": 223,
                   "name": "find_sidecar_collisions",
                   "target": {
                     "file": "src/plain_sight/sidecars.py"
@@ -738,7 +857,7 @@
                   "via": "_cmd_batch"
                 },
                 {
-                  "line": 238,
+                  "line": 239,
                   "name": "manifest_collides_with_sidecars",
                   "target": {
                     "file": "src/plain_sight/sidecars.py"
@@ -746,7 +865,7 @@
                   "via": "_cmd_batch"
                 },
                 {
-                  "line": 177,
+                  "line": 178,
                   "name": "sidecar_path_for",
                   "target": {
                     "file": "src/plain_sight/sidecars.py"
@@ -754,23 +873,23 @@
                   "via": "_plan_counts"
                 },
                 {
-                  "line": 178,
+                  "line": 179,
                   "name": "sidecar_is_complete",
                   "target": {
                     "file": "src/plain_sight/sidecars.py"
                   },
                   "via": "_plan_counts"
-                },
-                {
-                  "line": 278,
-                  "name": "sidecar_path_for",
-                  "target": {
-                    "file": "src/plain_sight/sidecars.py"
-                  },
-                  "via": "_cmd_batch"
                 },
                 {
                   "line": 279,
+                  "name": "sidecar_path_for",
+                  "target": {
+                    "file": "src/plain_sight/sidecars.py"
+                  },
+                  "via": "_cmd_batch"
+                },
+                {
+                  "line": 280,
                   "name": "sidecar_is_complete",
                   "target": {
                     "file": "src/plain_sight/sidecars.py"
@@ -778,13 +897,13 @@
                   "via": "_cmd_batch"
                 },
                 {
-                  "line": 288,
+                  "line": 289,
                   "name": "describe",
                   "target": null,
                   "via": "_cmd_batch"
                 },
                 {
-                  "line": 292,
+                  "line": 293,
                   "name": "compose_caption",
                   "target": {
                     "file": "src/plain_sight/sidecars.py"
@@ -792,7 +911,7 @@
                   "via": "_cmd_batch"
                 },
                 {
-                  "line": 291,
+                  "line": 292,
                   "name": "write_sidecar_atomic",
                   "target": {
                     "file": "src/plain_sight/sidecars.py"
@@ -800,13 +919,13 @@
                   "via": "_cmd_batch"
                 },
                 {
-                  "line": 317,
+                  "line": 318,
                   "name": "status",
                   "target": null,
                   "via": "_cmd_batch"
                 },
                 {
-                  "line": 318,
+                  "line": 319,
                   "name": "write_batch_manifest",
                   "target": {
                     "file": "src/plain_sight/sidecars.py"
@@ -814,19 +933,19 @@
                   "via": "_cmd_batch"
                 },
                 {
-                  "line": 347,
+                  "line": 348,
                   "name": "output_provenance",
                   "target": null,
                   "via": "_cmd_batch"
                 },
                 {
-                  "line": 355,
+                  "line": 356,
                   "name": "status",
                   "target": null,
                   "via": "_cmd_status"
                 },
                 {
-                  "line": 360,
+                  "line": 361,
                   "name": "selftest",
                   "target": null,
                   "via": "_cmd_selftest"
@@ -846,51 +965,51 @@
           "failurePaths": [
             {
               "kind": "except",
-              "line": 98
+              "line": 99
             },
             {
               "kind": "except",
-              "line": 107
+              "line": 108
             },
             {
               "in": "_ensure_loaded",
               "kind": "except",
-              "line": 197
+              "line": 198
             },
             {
               "in": "_ensure_loaded",
               "kind": "except",
-              "line": 202
-            },
-            {
-              "in": "_ensure_loaded",
-              "kind": "raise",
               "line": 203
             },
             {
               "in": "_ensure_loaded",
+              "kind": "raise",
+              "line": 204
+            },
+            {
+              "in": "_ensure_loaded",
               "kind": "except",
-              "line": 220
+              "line": 221
             },
             {
               "in": "_ensure_loaded",
               "kind": "raise",
-              "line": 235
+              "line": 236
             },
             {
               "in": "_validate_detail",
               "kind": "raise",
-              "line": 251
+              "line": 252
             },
             {
               "in": "_validate_max_new_tokens",
               "kind": "raise",
-              "line": 262
+              "line": 263
             },
             {
               "in": "_validate_max_new_tokens",
               "kind": "raise",
-              "line": 264
+              "line": 265
             },
             {
               "in": "_validate_image_path",
@@ -899,31 +1018,46 @@
             },
             {
               "in": "_validate_image_path",
-              "kind": "raise",
-              "line": 276
+              "kind": "except",
+              "line": 279
             },
             {
-              "in": "_open_image",
-              "kind": "except",
+              "in": "_validate_image_path",
+              "kind": "raise",
+              "line": 280
+            },
+            {
+              "in": "_validate_image_path",
+              "kind": "raise",
+              "line": 282
+            },
+            {
+              "in": "_validate_image_path",
+              "kind": "raise",
               "line": 284
             },
             {
               "in": "_open_image",
+              "kind": "except",
+              "line": 293
+            },
+            {
+              "in": "_open_image",
               "kind": "raise",
-              "line": 285
+              "line": 294
             },
             {
               "in": "_open_image",
               "kind": "except",
-              "line": 286
+              "line": 295
             },
             {
               "in": "_open_image",
               "kind": "raise",
-              "line": 287
+              "line": 303
             }
           ],
-          "hash": "844e262d4811511be03649d4abb87fb788cec3ec26064d75f15d485625083df1",
+          "hash": "b70e68fa9ef7643cfe2c94ec350858e9db023b6ce7d4cf98f5d9988d72833e1e",
           "importsFiles": [
             "src/plain_sight/__init__.py"
           ],
@@ -948,120 +1082,165 @@
             {
               "in": "_ensure_model",
               "kind": "raise",
-              "line": 121
+              "line": 123
             },
             {
               "in": "_ensure_model",
               "kind": "except",
-              "line": 128
+              "line": 130
             },
             {
               "in": "_ensure_model",
               "kind": "raise",
-              "line": 129
-            },
-            {
-              "in": "describe_image",
-              "kind": "except",
-              "line": 159
+              "line": 131
             },
             {
               "in": "describe_image",
               "kind": "raise",
-              "line": 160
+              "line": 170
             },
             {
               "in": "describe_image",
               "kind": "except",
-              "line": 164
+              "line": 173
             },
             {
               "in": "describe_image",
               "kind": "raise",
-              "line": 165
+              "line": 174
+            },
+            {
+              "in": "describe_image",
+              "kind": "except",
+              "line": 178
+            },
+            {
+              "in": "describe_image",
+              "kind": "raise",
+              "line": 179
             },
             {
               "in": "describe_batch",
               "kind": "raise",
-              "line": 201
+              "line": 227
             },
             {
               "in": "describe_batch",
               "kind": "raise",
-              "line": 203
+              "line": 229
+            },
+            {
+              "in": "describe_batch",
+              "kind": "raise",
+              "line": 237
+            },
+            {
+              "in": "describe_batch",
+              "kind": "raise",
+              "line": 242
             },
             {
               "in": "describe_batch",
               "kind": "except",
-              "line": 208
+              "line": 244
             },
             {
               "in": "describe_batch",
               "kind": "raise",
-              "line": 209
+              "line": 245
+            },
+            {
+              "in": "describe_batch",
+              "kind": "except",
+              "line": 254
             },
             {
               "in": "describe_batch",
               "kind": "raise",
-              "line": 234
+              "line": 255
             },
             {
               "in": "describe_batch",
               "kind": "raise",
-              "line": 240
+              "line": 269
             },
             {
               "in": "describe_batch",
-              "kind": "except",
-              "line": 273
+              "kind": "raise",
+              "line": 275
             },
             {
               "in": "describe_batch",
-              "kind": "except",
-              "line": 276
-            },
-            {
-              "in": "describe_batch",
-              "kind": "except",
+              "kind": "raise",
               "line": 280
             },
             {
               "in": "describe_batch",
               "kind": "except",
-              "line": 288
+              "line": 286
             },
             {
-              "in": "read_text",
+              "in": "describe_batch",
+              "kind": "raise",
+              "line": 287
+            },
+            {
+              "in": "describe_batch",
               "kind": "except",
-              "line": 349
+              "line": 314
+            },
+            {
+              "in": "describe_batch",
+              "kind": "except",
+              "line": 317
+            },
+            {
+              "in": "describe_batch",
+              "kind": "except",
+              "line": 321
+            },
+            {
+              "in": "describe_batch",
+              "kind": "except",
+              "line": 329
             },
             {
               "in": "read_text",
               "kind": "raise",
-              "line": 350
+              "line": 399
             },
             {
               "in": "read_text",
               "kind": "except",
-              "line": 354
+              "line": 402
             },
             {
               "in": "read_text",
               "kind": "raise",
-              "line": 355
+              "line": 403
+            },
+            {
+              "in": "read_text",
+              "kind": "except",
+              "line": 407
+            },
+            {
+              "in": "read_text",
+              "kind": "raise",
+              "line": 408
             },
             {
               "in": "sight_selftest",
               "kind": "except",
-              "line": 404
+              "line": 477
             },
             {
               "in": "sight_selftest",
               "kind": "raise",
-              "line": 405
+              "line": 478
             }
           ],
-          "hash": "52ce0f9f1a8e3752fd38a9c6e81995ea60875401cda9564ba1a44df21d8bb635",
+          "hash": "882ebadbfa69cab8a67ac436e50701199586ab9a0c3b40a6d5ff8adc44a44eee",
           "importsFiles": [
             "src/plain_sight/engine.py",
             "src/plain_sight/sidecars.py"
@@ -1071,7 +1250,7 @@
             {
               "calls": [
                 {
-                  "line": 127,
+                  "line": 129,
                   "name": "_ensure_loaded",
                   "receiver": "Florence2Engine",
                   "target": {
@@ -1087,7 +1266,7 @@
             {
               "calls": [
                 {
-                  "line": 156,
+                  "line": 167,
                   "name": "_validate_detail",
                   "receiver": "Florence2Engine",
                   "target": {
@@ -1095,7 +1274,7 @@
                   }
                 },
                 {
-                  "line": 157,
+                  "line": 168,
                   "name": "_validate_max_new_tokens",
                   "receiver": "Florence2Engine",
                   "target": {
@@ -1103,7 +1282,7 @@
                   }
                 },
                 {
-                  "line": 158,
+                  "line": 172,
                   "name": "_validate_image_path",
                   "receiver": "Florence2Engine",
                   "target": {
@@ -1111,7 +1290,7 @@
                   }
                 },
                 {
-                  "line": 127,
+                  "line": 129,
                   "name": "_ensure_loaded",
                   "receiver": "Florence2Engine",
                   "target": {
@@ -1120,7 +1299,7 @@
                   "via": "_ensure_model"
                 },
                 {
-                  "line": 163,
+                  "line": 177,
                   "name": "describe",
                   "receiver": "Florence2Engine",
                   "target": {
@@ -1128,7 +1307,7 @@
                   }
                 },
                 {
-                  "line": 175,
+                  "line": 189,
                   "name": "output_provenance",
                   "receiver": "Florence2Engine",
                   "target": {
@@ -1144,7 +1323,7 @@
             {
               "calls": [
                 {
-                  "line": 206,
+                  "line": 232,
                   "name": "_validate_detail",
                   "receiver": "Florence2Engine",
                   "target": {
@@ -1152,7 +1331,7 @@
                   }
                 },
                 {
-                  "line": 207,
+                  "line": 233,
                   "name": "_validate_max_new_tokens",
                   "receiver": "Florence2Engine",
                   "target": {
@@ -1160,21 +1339,21 @@
                   }
                 },
                 {
-                  "line": 222,
+                  "line": 253,
                   "name": "find_sidecar_collisions",
                   "target": {
                     "file": "src/plain_sight/sidecars.py"
                   }
                 },
                 {
-                  "line": 238,
+                  "line": 278,
                   "name": "manifest_collides_with_sidecars",
                   "target": {
                     "file": "src/plain_sight/sidecars.py"
                   }
                 },
                 {
-                  "line": 127,
+                  "line": 129,
                   "name": "_ensure_loaded",
                   "receiver": "Florence2Engine",
                   "target": {
@@ -1183,21 +1362,21 @@
                   "via": "_ensure_model"
                 },
                 {
-                  "line": 250,
+                  "line": 291,
                   "name": "sidecar_path_for",
                   "target": {
                     "file": "src/plain_sight/sidecars.py"
                   }
                 },
                 {
-                  "line": 251,
+                  "line": 292,
                   "name": "sidecar_is_complete",
                   "target": {
                     "file": "src/plain_sight/sidecars.py"
                   }
                 },
                 {
-                  "line": 257,
+                  "line": 298,
                   "name": "describe",
                   "receiver": "Florence2Engine",
                   "target": {
@@ -1205,21 +1384,21 @@
                   }
                 },
                 {
-                  "line": 258,
+                  "line": 299,
                   "name": "compose_caption",
                   "target": {
                     "file": "src/plain_sight/sidecars.py"
                   }
                 },
                 {
-                  "line": 261,
+                  "line": 302,
                   "name": "write_sidecar_atomic",
                   "target": {
                     "file": "src/plain_sight/sidecars.py"
                   }
                 },
                 {
-                  "line": 294,
+                  "line": 335,
                   "name": "status",
                   "receiver": "Florence2Engine",
                   "target": {
@@ -1227,14 +1406,14 @@
                   }
                 },
                 {
-                  "line": 295,
+                  "line": 336,
                   "name": "write_batch_manifest",
                   "target": {
                     "file": "src/plain_sight/sidecars.py"
                   }
                 },
                 {
-                  "line": 330,
+                  "line": 371,
                   "name": "output_provenance",
                   "receiver": "Florence2Engine",
                   "target": {
@@ -1250,7 +1429,7 @@
             {
               "calls": [
                 {
-                  "line": 347,
+                  "line": 397,
                   "name": "_validate_max_new_tokens",
                   "receiver": "Florence2Engine",
                   "target": {
@@ -1258,7 +1437,7 @@
                   }
                 },
                 {
-                  "line": 348,
+                  "line": 401,
                   "name": "_validate_image_path",
                   "receiver": "Florence2Engine",
                   "target": {
@@ -1266,7 +1445,7 @@
                   }
                 },
                 {
-                  "line": 127,
+                  "line": 129,
                   "name": "_ensure_loaded",
                   "receiver": "Florence2Engine",
                   "target": {
@@ -1275,7 +1454,7 @@
                   "via": "_ensure_model"
                 },
                 {
-                  "line": 353,
+                  "line": 406,
                   "name": "ocr",
                   "receiver": "Florence2Engine",
                   "target": {
@@ -1283,7 +1462,7 @@
                   }
                 },
                 {
-                  "line": 360,
+                  "line": 413,
                   "name": "ocr_envelope",
                   "receiver": "Florence2Engine",
                   "target": {
@@ -1299,7 +1478,7 @@
             {
               "calls": [
                 {
-                  "line": 374,
+                  "line": 437,
                   "name": "status",
                   "receiver": "Florence2Engine",
                   "target": {
@@ -1315,7 +1494,7 @@
             {
               "calls": [
                 {
-                  "line": 403,
+                  "line": 476,
                   "name": "selftest",
                   "receiver": "Florence2Engine",
                   "target": {
@@ -1343,37 +1522,72 @@
           ],
           "failurePaths": [
             {
+              "in": "sidecar_path_for",
+              "kind": "raise",
+              "line": 37
+            },
+            {
+              "in": "sidecar_path_for",
+              "kind": "raise",
+              "line": 39
+            },
+            {
+              "in": "sidecar_path_for",
+              "kind": "raise",
+              "line": 42
+            },
+            {
               "in": "sidecar_is_complete",
               "kind": "except",
-              "line": 51
+              "line": 59
             },
             {
               "in": "write_sidecar_atomic",
               "kind": "except",
-              "line": 67
+              "line": 75
             },
             {
               "in": "write_sidecar_atomic",
               "kind": "except",
-              "line": 70
+              "line": 78
             },
             {
               "in": "write_sidecar_atomic",
               "kind": "raise",
-              "line": 72
+              "line": 80
+            },
+            {
+              "in": "manifest_collides_with_sidecars",
+              "kind": "raise",
+              "line": 90
             },
             {
               "in": "iter_image_files",
               "kind": "raise",
-              "line": 127
+              "line": 137
             },
             {
               "in": "iter_image_files",
               "kind": "raise",
-              "line": 140
+              "line": 141
+            },
+            {
+              "in": "iter_image_files",
+              "kind": "except",
+              "line": 146
+            },
+            {
+              "in": "iter_image_files",
+              "kind": "raise",
+              "line": 147
+            },
+            {
+              "in": "iter_image_files",
+              "kind": "raise",
+              "line": 157
             }
           ],
-          "hash": "e633e1bcadf88f6cf1c1a54cd95607871292122d4e950fda76f76f892362bb0a",
+          "hash": "801636782960b7a8b9abc47a9226cfb56eb435eaea1ce9652ea972179f063313",
           "path": "src/plain_sight/sidecars.py"
         }
       ],
@@ -1401,7 +1615,7 @@
       "testRunners": [
         "pytest"
       ],
-      "testedBy": 3,
+      "testedBy": 4,
       "unresolvedSites": 0
     },
     {
@@ -1421,7 +1635,7 @@
             "make_text_image",
             "text_image"
           ],
-          "hash": "8cb61106310245f0827d1fa3d69a635d5535aef7e12df9b18d34ed79eb1883c1",
+          "hash": "59417141d0775fda416b2d52ca7befe5d0881e136262ec0166b58829b15378dd",
           "importsFiles": [
             "src/plain_sight/engine.py"
           ],
@@ -1441,10 +1655,10 @@
           "exports": [
             "restore_logger"
           ],
-          "hash": "65396a5a4c74be8b6dbf377690982f29514794c9028ddaf5afb0c58c6e2600d8",
+          "hash": "e86e5f7af3e14dca68b7a13a826399f55b1206b407f1bb403c214a3879bdf86a",
           "importOrder": [
-            "src/plain_sight/engine.py",
             "src/plain_sight/cli.py",
+            "src/plain_sight/engine.py",
             "src/plain_sight/sidecars.py",
             "src/plain_sight/server.py",
             "tests/conftest.py"
@@ -1457,6 +1671,28 @@
             "tests/conftest.py"
           ],
           "path": "tests/test_edge_cases.py",
+          "pytestStyle": true,
+          "testFramework": "pytest"
+        },
+        {
+          "hash": "fa5f3b59967fa178fc0666d76750422590044f2ad35af234adf49d1002adb359",
+          "importOrder": [
+            "fuzz/fuzz_plain_sight.py",
+            "src/plain_sight/__init__.py",
+            "src/plain_sight/server.py",
+            "src/plain_sight/cli.py",
+            "src/plain_sight/engine.py",
+            "src/plain_sight/sidecars.py"
+          ],
+          "importsFiles": [
+            "fuzz/fuzz_plain_sight.py",
+            "src/plain_sight/__init__.py",
+            "src/plain_sight/cli.py",
+            "src/plain_sight/engine.py",
+            "src/plain_sight/server.py",
+            "src/plain_sight/sidecars.py"
+          ],
+          "path": "tests/test_fuzz_corpus.py",
           "pytestStyle": true,
           "testFramework": "pytest"
         }
@@ -1477,7 +1713,7 @@
   ],
   "doors": [
     {
-      "checksCount": 0,
+      "checksCount": 2,
       "commands": [
         {
           "dir": "",
@@ -1491,16 +1727,15 @@
           "dir": "",
           "job": "test",
           "programs": [
-            "pip"
+            "uv"
           ],
-          "step": "Install dependencies"
+          "step": "Install locked dependencies"
         },
         {
           "dir": "",
           "job": "test",
           "programs": [
-            "pip",
-            "pip-audit"
+            "uv"
           ],
           "step": "Dependency scan (advisory)"
         },
@@ -1508,8 +1743,16 @@
           "dir": "",
           "job": "test",
           "programs": [
+            "uv"
+          ],
+          "step": "Lint with ruff"
+        },
+        {
+          "dir": "",
+          "job": "test",
+          "programs": [
             "echo",
-            "python"
+            "uv"
           ],
           "step": "Verify imports and tool registration"
         },
@@ -1517,7 +1760,7 @@
           "dir": "",
           "job": "test",
           "programs": [
-            "pytest"
+            "uv"
           ],
           "step": "Run edge-case tests"
         }
@@ -1541,17 +1784,6 @@
             }
           ],
           "setup": [
-            {
-              "ranges": [
-                {
-                  "from": "3.12",
-                  "range": ">=3.12.0 <3.13.0-0"
-                }
-              ],
-              "step": "1",
-              "uses": "actions/setup-python",
-              "version": "3.12"
-            },
             {
               "ranges": [
                 {
@@ -1592,18 +1824,35 @@
       "pushes": false,
       "reach": [
         {
+          "boundary": "fuzz",
+          "depth": 0,
+          "files": 2
+        },
+        {
           "boundary": "src",
           "depth": 0,
-          "files": 5
+          "files": 6
         },
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 3
+          "files": 4
         }
       ],
       "readers": [],
       "runs": [
+        {
+          "directory": true,
+          "job": "test",
+          "path": "fuzz/",
+          "runKind": "checks"
+        },
+        {
+          "directory": true,
+          "job": "test",
+          "path": "src/",
+          "runKind": "checks"
+        },
         {
           "job": "test",
           "path": "src/plain_sight/engine.py",
@@ -1617,13 +1866,11 @@
         {
           "directory": true,
           "job": "test",
-          "matched": true,
           "path": "tests/",
-          "runKind": "executes",
-          "via": "pytest pyproject.toml"
+          "runKind": "executes"
         }
       ],
-      "runsCount": 3,
+      "runsCount": 5,
       "secrets": [],
       "sends": {
         "deploysPages": false,
@@ -1639,7 +1886,7 @@
       "tests": [
         {
           "config": "pyproject.toml",
-          "files": 3,
+          "files": 4,
           "job": "test",
           "junit": true,
           "runner": "pytest",
@@ -1648,35 +1895,43 @@
       ],
       "triggers": [
         {
-          "event": "pull_request",
-          "paths": [
-            ".github/workflows/**",
-            "atlas/**",
-            "codecov.yml",
-            "pyproject.toml",
-            "site/astro.config.mjs",
-            "site/package-lock.json",
-            "site/package.json",
-            "src/**",
-            "tests/**"
-          ]
+          "branches": [
+            "main"
+          ],
+          "event": "pull_request"
         },
         {
+          "branches": [
+            "main"
+          ],
           "event": "push",
           "paths": [
             ".github/workflows/**",
             "atlas/**",
             "codecov.yml",
+            "fuzz/**",
             "pyproject.toml",
             "site/astro.config.mjs",
             "site/package-lock.json",
             "site/package.json",
             "src/**",
-            "tests/**"
+            "tests/**",
+            "uv.lock"
           ]
         },
         {
           "event": "workflow_dispatch"
+        }
+      ],
+      "unresolvedChecks": [
+        {
+          "job": "test",
+          "manifest": "pyproject.toml",
+          "requires": ">=3.10",
+          "rule": "D1-python",
+          "step": "Install locked dependencies",
+          "tool": "uv sync",
+          "why": "no setup-python step before it"
         }
       ],
       "unresolvedExpressions": [
@@ -1690,8 +1945,8 @@
         "actions/checkout",
         "actions/download-artifact",
         "actions/setup-node",
-        "actions/setup-python",
         "actions/upload-artifact",
+        "astral-sh/setup-uv",
         "codecov/codecov-action"
       ],
       "usesWorkflowToken": false
@@ -1842,6 +2097,75 @@
       "checksCount": 0,
       "commands": [],
       "elsewhere": [],
+      "file": ".github/workflows/scorecard.yml",
+      "jobs": [
+        {
+          "basis": "declared",
+          "name": "analysis",
+          "runsOn": [
+            {
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "platform": {
+                "cpu": "x64",
+                "libc": "glibc",
+                "os": "linux"
+              }
+            }
+          ]
+        }
+      ],
+      "landings": [],
+      "mentions": [],
+      "name": "OpenSSF Scorecard",
+      "permissions": [
+        "actions:read",
+        "contents:read",
+        "id-token:write",
+        "security-events:write"
+      ],
+      "pushes": false,
+      "reach": [],
+      "readers": [],
+      "runs": [],
+      "runsCount": 0,
+      "secrets": [],
+      "sends": {
+        "deploysPages": false,
+        "dispatchesTo": [],
+        "opensIssues": false,
+        "opensIssuesOnFailure": false,
+        "opensPullRequests": false,
+        "publishes": false,
+        "publishesTo": [],
+        "releases": false
+      },
+      "stages": [],
+      "triggers": [
+        {
+          "event": "branch_protection_rule"
+        },
+        {
+          "cron": "41 12 * * 5",
+          "event": "schedule"
+        },
+        {
+          "event": "workflow_dispatch"
+        }
+      ],
+      "uses": [
+        "actions/checkout",
+        "actions/upload-artifact",
+        "github/codeql-action/upload-sarif",
+        "ossf/scorecard-action"
+      ],
+      "usesWorkflowToken": false
+    },
+    {
+      "checksCount": 0,
+      "commands": [],
+      "elsewhere": [],
       "file": "pyproject.toml",
       "kind": "command",
       "landings": [],
@@ -1925,6 +2249,17 @@
   ],
   "edges": [
     {
+      "from": "fuzz",
+      "kind": "file",
+      "to": "src"
+    },
+    {
+      "from": "tests",
+      "fromTests": true,
+      "kind": "file",
+      "to": "fuzz"
+    },
+    {
       "from": "tests",
       "fromTests": true,
       "kind": "file",
@@ -1933,15 +2268,15 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "5461db4265cc5e60258e6c17ad1265392f803de1",
-    "tracked": 46
+    "commit": "134dee7e24022d2b7f965a241dae86baa35c2f4f",
+    "tracked": 53
   },
   "landings": [
     {
       "readers": [
         {
           "by": "tests/test_edge_cases.py",
-          "call": "open",
+          "call": "read_text",
           "confidence": "ast",
           "fromTests": true
         }
@@ -2030,7 +2365,7 @@
       "readers": [
         {
           "by": "tests/test_edge_cases.py",
-          "call": "open",
+          "call": "read_text",
           "confidence": "ast",
           "fromTests": true
         }
@@ -2054,7 +2389,7 @@
       "readers": [
         {
           "by": "tests/test_edge_cases.py",
-          "call": "open",
+          "call": "read_text",
           "confidence": "ast",
           "fromTests": true
         }
@@ -2130,6 +2465,6 @@
   "packagesPublished": [],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 3,
+  "testFiles": 4,
   "unassigned": []
 }

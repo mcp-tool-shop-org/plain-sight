@@ -16,15 +16,16 @@ some failures). Errors print one structured line to stderr:
 import argparse
 import json
 import logging
+import math
 import sys
 import time
 
 from plain_sight import __version__
 from plain_sight.engine import (
-    Florence2Engine,
-    DETAIL_TASKS,
     DEFAULT_MAX_NEW_TOKENS,
+    DETAIL_TASKS,
     OCR_ABSENCE_NOTE,
+    Florence2Engine,
     configure_logging,
 )
 from plain_sight.sidecars import (
@@ -147,7 +148,7 @@ def _announce_load(engine: Florence2Engine, *, n_caption: int | None = None, n_s
 
 
 def _fmt_eta(seconds: float) -> str:
-    if seconds <= 0 or seconds != seconds or seconds == float("inf"):
+    if not math.isfinite(seconds) or seconds <= 0:
         return "?"
     secs = int(seconds)
     if secs < 60:
@@ -392,7 +393,7 @@ def main(argv: list[str] | None = None) -> int:
             "in-flight sidecar discarded; completed sidecars kept",
         )
         code = 1
-    except Exception as exc:  # noqa: BLE001 — CLI boundary: no raw stacks
+    except Exception as exc:  # CLI boundary: no raw stacks
         logger.debug("internal error", exc_info=exc)
         _err("INTERNAL", f"{exc.__class__.__name__}: {exc}",
              "set PLAIN_SIGHT_LOG_LEVEL=DEBUG for details; try PLAIN_SIGHT_DEVICE=cpu")

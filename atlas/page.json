@@ -7,50 +7,116 @@
   "breaks": [
     {
       "doors": 3,
-      "importedBy": [],
+      "importedBy": [
+        "fuzz"
+      ],
       "importedByTests": [
         "tests"
       ],
       "kind": "part",
       "name": "src",
       "partLabel": "src"
+    },
+    {
+      "doors": 1,
+      "importedBy": [],
+      "importedByTests": [
+        "tests"
+      ],
+      "kind": "part",
+      "name": "fuzz",
+      "partLabel": "fuzz"
     }
   ],
   "changes": {
     "fileCounts": {
-      "added": 0,
+      "added": 7,
       "assigned": 0,
-      "changed": 2,
+      "changed": 11,
       "moved": 0,
-      "parts": 2,
+      "parts": 5,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
+        "kind": "import-added",
+        "sentence": "fuzz now imports src.",
+        "subjects": [
+          "fuzz",
+          "src"
+        ]
+      },
+      {
+        "kind": "import-added",
+        "sentence": "tests now imports fuzz.",
+        "subjects": [
+          "tests",
+          "fuzz"
+        ]
+      },
+      {
+        "kind": "door",
+        "sentence": "CI's pull request trigger now also names `main` and no longer names `.github/workflows/**`, `atlas/**`, `codecov.yml`, `pyproject.toml`, `site/astro.config.mjs`, `site/package-lock.json`, `site/package.json`, `src/**` and `tests/**`.",
+        "subjects": [
+          ".github/workflows/ci.yml"
+        ]
+      },
+      {
+        "kind": "door",
+        "sentence": "CI's push trigger now also names `fuzz/**`, `main` and `uv.lock`.",
+        "subjects": [
+          ".github/workflows/ci.yml"
+        ]
+      },
+      {
+        "kind": "door",
+        "sentence": "CI now also checks fuzz/ and src/.",
+        "subjects": [
+          ".github/workflows/ci.yml",
+          "fuzz/",
+          "src/"
+        ]
+      },
+      {
+        "kind": "door",
+        "sentence": "And 1 more change to a door.",
+        "subjects": []
+      },
+      {
+        "kind": "part",
+        "sentence": "fuzz is a new part, drawn from `fuzz/**`.",
+        "subjects": [
+          "fuzz"
+        ]
+      },
+      {
         "kind": "counts",
-        "sentence": "Nothing structural changed since 2026-11-11; 2 files changed content.",
+        "sentence": "7 files added and 11 changed content, across 5 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "67b4009d2b2c4bd4ebf6410f52af83ce46cabc45",
-      "generatedAt": "2026-11-11T22:27:18.950Z"
+      "commit": "5461db4265cc5e60258e6c17ad1265392f803de1",
+      "generatedAt": "2026-12-05T18:19:04.848Z"
     },
-    "unchanged": true
+    "unchanged": false
   },
   "changesTogether": [],
   "changesTogetherNote": [
     "Window: 180 days; a pair counts from 3 shared commits, since 0 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "5461db4265cc5e60258e6c17ad1265392f803de1",
+  "commit": "134dee7e24022d2b7f965a241dae86baa35c2f4f",
   "defaultBranch": "main",
-  "derived": "5 parts, mostly Python (9 files), CSS (2), TypeScript (2), Astro (1), JavaScript (1) and shell (1). Work enters through 4 doors; the busiest is CI, which reaches 2 parts. It deploys a site to GitHub Pages. People run plain-sight and plain-sight-mcp.",
+  "derived": "6 parts, mostly Python (12 files), CSS (2), TypeScript (2), Astro (1), JavaScript (1) and shell (1). Work enters through 5 doors; the busiest is CI, which reaches 3 parts. It deploys a site to GitHub Pages. People run plain-sight and plain-sight-mcp.",
   "doors": [
     {
-      "checks": [],
-      "checksCount": 0,
+      "checks": [
+        "fuzz/",
+        "src/"
+      ],
+      "checksCount": 2,
       "checksMore": 0,
       "file": ".github/workflows/ci.yml",
       "id": ".github/workflows/ci.yml",
@@ -59,14 +125,19 @@
       "pushes": false,
       "reach": [
         {
+          "boundary": "fuzz",
+          "depth": 0,
+          "files": 2
+        },
+        {
           "boundary": "src",
           "depth": 0,
-          "files": 5
+          "files": 6
         },
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 3
+          "files": 4
         }
       ],
       "runs": [
@@ -81,8 +152,8 @@
       ],
       "stages": [],
       "triggers": [
-        "on a pull request touching 9 paths",
-        "on a push touching 9 paths",
+        "on a pull request to main",
+        "on a push to main touching 11 paths",
         "or by hand"
       ]
     },
@@ -114,6 +185,29 @@
       "stages": [],
       "triggers": [
         "on a push to main touching 2 paths",
+        "or by hand"
+      ]
+    },
+    {
+      "checks": [],
+      "checksCount": 0,
+      "checksMore": 0,
+      "file": ".github/workflows/scorecard.yml",
+      "id": ".github/workflows/scorecard.yml",
+      "landings": [],
+      "name": "OpenSSF Scorecard",
+      "pushes": false,
+      "reach": [],
+      "runs": [],
+      "runsCount": 0,
+      "runsMore": 0,
+      "sends": [
+        "uploads a SARIF report to code scanning"
+      ],
+      "stages": [],
+      "triggers": [
+        "on a `branch_protection_rule` event",
+        "on a schedule (`41 12 * * 5`), Friday at 12:41 UTC",
         "or by hand"
       ]
     },
@@ -173,24 +267,31 @@
   "duplicates": [],
   "duplicatesLead": null,
   "duplicatesNote": [],
-  "edges": [],
+  "edges": [
+    {
+      "from": "fuzz",
+      "fromTests": false,
+      "to": "src"
+    }
+  ],
   "engine": "1.28.0",
   "generated": [],
-  "generatedAt": "2026-12-05T18:19:04.848Z",
+  "generatedAt": "2026-12-08T11:38:17.971Z",
   "limits": [
-    "1 read uses a path built at run time and is not named here.",
+    "1 write and 4 reads use paths built at run time and are not named here.",
     "2 writes and 2 reads go to a path their caller passes, not to this repository.",
     "Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window."
   ],
   "mainDoor": ".github/workflows/ci.yml",
   "partLabels": {
     ".github": ".github",
+    "fuzz": "fuzz",
     "root": "the repository root",
     "site": "the site",
     "src": "src",
     "tests": "tests"
   },
-  "parts": 5,
+  "parts": 6,
   "readers": [],
   "repo": "mcp-tool-shop-org/plain-sight",
   "sequences": [],
@@ -202,12 +303,12 @@
   ],
   "summary": null,
   "summaryFrom": null,
-  "testFiles": 3,
+  "testFiles": 4,
   "testedBy": {
-    "src": 3
+    "src": 4
   },
   "testedCodeParts": 1,
-  "unnamedWrites": 0,
+  "unnamedWrites": 1,
   "unread": [],
   "unreadFiles": 0,
   "unreadNote": [],

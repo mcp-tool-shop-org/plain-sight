@@ -16,7 +16,6 @@ Tools:
 
 import logging
 import os
-import sys
 import time
 from pathlib import Path
 from typing import Annotated
@@ -27,14 +26,14 @@ from mcp.types import ToolAnnotations
 from pydantic import Field
 
 from plain_sight.engine import (
-    Florence2Engine,
-    DEFAULT_MODEL_ID,
-    DEFAULT_MODEL_REVISION,
     DEFAULT_CACHE_DIR,
     DEFAULT_DEVICE,
     DEFAULT_DTYPE,
     DEFAULT_MAX_NEW_TOKENS,
+    DEFAULT_MODEL_ID,
+    DEFAULT_MODEL_REVISION,
     DETAIL_TASKS,
+    Florence2Engine,
     configure_logging,
 )
 from plain_sight.sidecars import (
@@ -81,7 +80,7 @@ _eager_load_error: BaseException | None = None
 if _env_truthy("PLAIN_SIGHT_EAGER_LOAD"):
     try:
         engine._ensure_loaded()
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 — server import must stay alive
         _eager_load_error = exc
         logger.error("PLAIN_SIGHT_EAGER_LOAD failed at server start: %s", exc)
 
@@ -103,6 +102,8 @@ def _tool_error(exc: Exception) -> ToolError:
         return ToolError(f"{exc} — check the path exists and points to a readable image file.")
     if isinstance(exc, ValueError):
         return ToolError(f"Invalid input: {exc}")
+    if isinstance(exc, OSError):
+        return ToolError(f"Invalid path or I/O error: {exc.strerror or exc}")
     if "out of memory" in str(exc).lower() or exc.__class__.__name__ == "OutOfMemoryError":
         return ToolError(
             "GPU out of memory. Try PLAIN_SIGHT_DTYPE=float16 (halves VRAM), "
@@ -126,11 +127,11 @@ def _ensure_model() -> None:
         )
     try:
         engine._ensure_loaded()
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 — MCP boundary: structured ToolError
         raise ToolError(
             f"Model not loaded: {e}. Check PLAIN_SIGHT_MODEL_DIR, "
             "PLAIN_SIGHT_DEVICE, and network (first load downloads ~1.5 GB)."
-        )
+        ) from None
 
 
 # ---------------------------------------------------------------------------
@@ -162,17 +163,19 @@ def describe_image(
     specific claim about the image, prefer ai-eyes-mcp's image_verify.
     """
     t0 = time.perf_counter()
-    resolved = str(Path(image_path).resolve())
     try:
         engine._validate_detail(detail)
         engine._validate_max_new_tokens(max_new_tokens)
+        if not isinstance(image_path, str) or not image_path or "\x00" in image_path:
+            raise ValueError(f"Invalid image path: {image_path!r}")
+        resolved = str(Path(image_path).resolve())
         engine._validate_image_path(resolved)
-    except Exception as e:
+    except (ValueError, OSError) as e:
         raise _tool_error(e) from None
     _ensure_model()
     try:
         description = engine.describe(resolved, detail=detail, max_new_tokens=max_new_tokens)
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 — MCP boundary: structured ToolError
         raise _tool_error(e) from None
 
     elapsed = round((time.perf_counter() - t0) * 1000)
@@ -228,45 +231,60 @@ def describe_batch(
     try:
         engine._validate_detail(detail)
         engine._validate_max_new_tokens(max_new_tokens)
-    except Exception as e:
+        out_dir_path: Path | None = None
+        if out_dir is not None:
+            if "\x00" in out_dir:
+                raise ValueError("Output directory must not contain NUL bytes")
+            out_dir_path = Path(out_dir).resolve()
+        resolved: list[str] = []
+        for p in image_paths:
+            if not isinstance(p, str) or not p or "\x00" in p:
+                raise ValueError(f"Invalid image path: {p!r}")
+            resolved.append(str(Path(p).resolve()))
+    except (ValueError, OSError) as e:
         raise _tool_error(e) from None
-
-    out_dir_path: Path | None = None
-    if out_dir is not None:
-        out_dir_path = Path(out_dir).resolve()
-
-    resolved = [str(Path(p).resolve()) for p in image_paths]
     results: list[dict] = []
     errors: list[dict] = []
     skipped = 0
     image_entries: list[dict] = []
 
     if write_sidecars:
-        collisions = find_sidecar_collisions(resolved, out_dir_path)
+        try:
+            collisions = find_sidecar_collisions(resolved, out_dir_path)
+        except (ValueError, OSError) as e:
+            raise _tool_error(e) from None
         if collisions:
             n = len(collisions)
             lines = [
-                f"Sidecar collision: {n} output path"
-                f"{'s are' if n != 1 else ' is'} claimed by 2+ images — captioning would "
-                "silently mislabel training data. Give the images distinct stems, or drop the "
-                "duplicates, then retry."
+                (
+                    f"Sidecar collision: {n} output path"
+                    f"{'s are' if n != 1 else ' is'} claimed by 2+ images — captioning would "
+                    "silently mislabel training data. Give the images distinct stems, or drop the "
+                    "duplicates, then retry."
+                )
             ]
             for sidecar, claimants in collisions.items():
                 names = ", ".join(str(p) for p in claimants)
                 lines.append(f"  {sidecar}  <-  {names}")
             raise ToolError("\n".join(lines))
 
-    manifest: Path | None = Path(manifest_path).resolve() if manifest_path else None
-    if manifest is not None:
-        hit = manifest_collides_with_sidecars(manifest, resolved, out_dir_path)
-        if hit is not None:
-            raise ToolError(
-                f"Manifest path collides with sidecar {hit} — pick a .json path "
-                "that is not a caption sidecar."
-            )
-
-    if out_dir_path is not None:
-        out_dir_path.mkdir(parents=True, exist_ok=True)
+    try:
+        manifest: Path | None = None
+        if manifest_path:
+            if "\x00" in manifest_path:
+                raise ValueError("Manifest path must not contain NUL bytes")
+            manifest = Path(manifest_path).resolve()
+        if manifest is not None:
+            hit = manifest_collides_with_sidecars(manifest, resolved, out_dir_path)
+            if hit is not None:
+                raise ToolError(
+                    f"Manifest path collides with sidecar {hit} — pick a .json path "
+                    "that is not a caption sidecar."
+                )
+        if out_dir_path is not None:
+            out_dir_path.mkdir(parents=True, exist_ok=True)
+    except (ValueError, OSError) as e:
+        raise _tool_error(e) from None
 
     _ensure_model()
     for path in resolved:
@@ -308,7 +326,7 @@ def describe_batch(
                 "error": f"sidecar write failed (disk/IO): {detail_msg}",
             })
             image_entries.append({"image": path, "sidecar": str(sidecar) if sidecar else None, "status": "failed"})
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 — isolate per-item failure in batch
             logger.debug("batch item failed: %s", e)
             errors.append({"path": path, "error": "description failed"})
             image_entries.append({"image": path, "sidecar": str(sidecar) if sidecar else None, "status": "failed"})
@@ -375,16 +393,18 @@ def read_text(
     documents. Like all generative output it can misread; treat low-stakes.
     """
     t0 = time.perf_counter()
-    resolved = str(Path(image_path).resolve())
     try:
         engine._validate_max_new_tokens(max_new_tokens)
+        if not isinstance(image_path, str) or not image_path or "\x00" in image_path:
+            raise ValueError(f"Invalid image path: {image_path!r}")
+        resolved = str(Path(image_path).resolve())
         engine._validate_image_path(resolved)
-    except Exception as e:
+    except (ValueError, OSError) as e:
         raise _tool_error(e) from None
     _ensure_model()
     try:
         text = engine.ocr(resolved, max_new_tokens=max_new_tokens)
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 — MCP boundary: structured ToolError
         raise _tool_error(e) from None
 
     elapsed = round((time.perf_counter() - t0) * 1000)
@@ -454,7 +474,7 @@ def sight_selftest() -> dict:
     t0 = time.perf_counter()
     try:
         result = engine.selftest()
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 — MCP boundary: structured ToolError
         raise _tool_error(e) from None
     result["elapsed_ms"] = round((time.perf_counter() - t0) * 1000)
     return result

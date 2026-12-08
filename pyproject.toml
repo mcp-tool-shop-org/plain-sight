@@ -23,7 +23,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8.0", "pytest-cov>=5.0", "build"]
+dev = ["pytest>=8.0", "pytest-cov>=5.0", "build", "ruff>=0.8", "pip-audit>=2.7"]
 
 [project.scripts]
 plain-sight = "plain_sight.cli:main"
@@ -45,3 +45,9 @@ pythonpath = ["."]
 markers = [
     "dogfood: requires the Florence-2 model and a GPU (not CI-safe)",
 ]
+
+[tool.uv]
+# Python 3.10 reached EOL in Oct 2026; pillow>=13.0, filelock>=4.3, and
+# dnspython>=2.9 security fixes require Python >= 3.11. Restricting uv.lock
+# resolution to non-EOL Python avoids locking vulnerable 3.10-only forks.
+environments = ["python_full_version >= '3.11'"]

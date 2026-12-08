@@ -33,7 +33,13 @@ def sidecar_path_for(image_path: str | Path, out_dir: str | Path | None = None) 
     With ``out_dir`` the sidecar lands there (created by the writer, not
     here); otherwise it sits next to the image.
     """
+    if "\x00" in str(image_path):
+        raise ValueError("Image path must not contain NUL bytes")
+    if out_dir is not None and "\x00" in str(out_dir):
+        raise ValueError("Output directory must not contain NUL bytes")
     image = Path(image_path)
+    if not image.name or not image.stem:
+        raise ValueError(f"Image path has no filename stem: {image_path!r}")
     name = image.stem + ".txt"
     if out_dir is not None:
         return Path(out_dir) / name
@@ -45,10 +51,12 @@ def sidecar_is_complete(path: str | Path) -> bool:
 
     Empty files are leftover from a failed write, not finished captions.
     """
+    if "\x00" in str(path):
+        return False
     p = Path(path)
     try:
         return p.is_file() and p.stat().st_size > 0
-    except OSError:
+    except (OSError, ValueError):
         return False
 
 
@@ -62,7 +70,7 @@ def write_sidecar_atomic(path: str | Path, text: str) -> None:
     dest.parent.mkdir(parents=True, exist_ok=True)
     tmp = dest.with_name(dest.name + ".tmp")
     try:
-        tmp.write_text(text, encoding="utf-8")
+        tmp.write_bytes(text.encode("utf-8"))
         os.replace(tmp, dest)
     except BaseException:
         try:
@@ -78,6 +86,8 @@ def manifest_collides_with_sidecars(
     out_dir: str | Path | None = None,
 ) -> Path | None:
     """Return the sidecar path that equals ``manifest_path``, else None."""
+    if "\x00" in str(manifest_path):
+        raise ValueError("Manifest path must not contain NUL bytes")
     target = Path(manifest_path).resolve()
     for raw in images:
         sidecar = sidecar_path_for(raw, out_dir).resolve()
@@ -127,10 +137,17 @@ def iter_image_files(paths: list[str | Path]) -> list[Path]:
         raise ValueError("At least one file or directory is required")
     out: list[Path] = []
     for raw in paths:
+        if "\x00" in str(raw):
+            raise ValueError(f"Invalid path (NUL byte): {raw!r}")
         p = Path(raw)
-        if p.is_file():
+        try:
+            is_file = p.is_file()
+            is_dir = p.is_dir()
+        except OSError as exc:
+            raise ValueError(f"Invalid path: {raw}") from exc
+        if is_file:
             out.append(p)
-        elif p.is_dir():
+        elif is_dir:
             out.extend(
                 child
                 for child in sorted(p.iterdir())

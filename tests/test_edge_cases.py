@@ -15,6 +15,7 @@ from pathlib import Path
 
 import pytest
 
+from plain_sight.cli import _err, build_parser, main
 from plain_sight.engine import (
     DETAIL_TASKS,
     MAX_NEW_TOKENS_CEILING,
@@ -23,19 +24,14 @@ from plain_sight.engine import (
     PINNED_MODEL_REVISION,
     Florence2Engine,
 )
-from plain_sight.cli import build_parser, main, _err
 from plain_sight.sidecars import (
     IMAGE_EXTS,
     compose_caption,
     find_sidecar_collisions,
     iter_image_files,
-    manifest_collides_with_sidecars,
-    sidecar_is_complete,
     sidecar_path_for,
-    write_batch_manifest,
     write_sidecar_atomic,
 )
-
 
 # ---------------------------------------------------------------------------
 # Engine validation — must reject bad input WITHOUT loading the model
@@ -277,6 +273,7 @@ class TestConfigureLogging:
         monkeypatch.setenv("PLAIN_SIGHT_LOG_LEVEL", "INFO")
         from plain_sight.engine import configure_logging
 
+        restore_logger.handlers.clear()
         configure_logging()
         n = len(restore_logger.handlers)
         configure_logging()
@@ -623,7 +620,7 @@ class TestMcpWriteErrorDistinct:
         import plain_sight.server as server_mod
         monkeypatch.setattr(server_mod.engine, "_ensure_loaded", lambda: None)
         monkeypatch.setattr(server_mod.engine, "describe", lambda *a, **k: "caption")
-        server_mod.engine._model = object()  # pretend loaded so _ensure_model skips
+        monkeypatch.setattr(server_mod.engine, "_model", object())  # pretend loaded so _ensure_model skips
 
         def boom(path, text):
             raise OSError(28, "No space left on device")
@@ -687,9 +684,9 @@ class TestAtomicSidecarWrite:
         assert not dest.with_name("a.txt.tmp").exists()
 
     def test_interrupt_hint_names_discard(self):
-        assert "in-flight sidecar discarded" in open(
-            "src/plain_sight/cli.py", encoding="utf-8"
-        ).read()
+        assert "in-flight sidecar discarded" in Path("src/plain_sight/cli.py").read_text(
+            encoding="utf-8"
+        )
 
 
 class TestVramDeviceScoped:
@@ -711,7 +708,7 @@ class TestVerifyShMarker:
     """
 
     def test_verify_sh_uses_not_dogfood_marker(self):
-        text = open("verify.sh", encoding="utf-8").read()
+        text = Path("verify.sh").read_text(encoding="utf-8")
         assert '-m "not dogfood"' in text
         step3 = text.split("== 3/4")[1]
         assert "tests/test_edge_cases.py" not in step3
@@ -721,7 +718,7 @@ class TestVerifyShMarker:
             if "pytest" in line and not line.strip().startswith("#")
         ]
         assert pytest_lines and all("--basetemp" not in line for line in pytest_lines)
-        gitignore = open(".gitignore", encoding="utf-8").read()
+        gitignore = Path(".gitignore").read_text(encoding="utf-8")
         assert ".pytest-temproot/" in gitignore
 
 

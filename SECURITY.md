@@ -4,14 +4,19 @@
 
 | Version | Supported |
 |---------|-----------|
-| 1.0.x   | Yes       |
+| 1.1.x   | Yes       |
+| < 1.1   | No        |
 
 ## Reporting a Vulnerability
 
-Email: **64996768+mcp-tool-shop@users.noreply.github.com** or open an issue at
-https://github.com/mcp-tool-shop-org/plain-sight/issues.
+Please report security vulnerabilities privately via GitHub Security Advisories:
 
-Include: description, steps to reproduce, version affected, potential impact.
+- **Private Advisory (preferred):** https://github.com/mcp-tool-shop-org/plain-sight/security/advisories/new
+- **Email:** **64996768+mcp-tool-shop@users.noreply.github.com**
+
+Do **not** open public GitHub issues for suspected security vulnerabilities.
+
+Include: description, steps to reproduce, version affected, and potential impact.
 
 ### Response timeline
 
@@ -27,7 +32,8 @@ plain-sight operates **locally only**.
 
 - **Data touched:** local image files (read-only); HuggingFace model cache
   (downloaded once); `.txt` caption sidecars (the ONLY files it writes, at
-  caller-specified locations).
+  caller-specified locations), plus one optional JSON manifest if explicitly
+  requested.
 - **No network egress at runtime** — the model downloads once on first use,
   then all inference is local.
 - **No remote code execution** — the engine uses transformers' native

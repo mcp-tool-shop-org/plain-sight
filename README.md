@@ -11,6 +11,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License"></a>
   <a href="https://mcp-tool-shop-org.github.io/plain-sight/"><img src="https://img.shields.io/badge/landing-page-22d3ee.svg" alt="Landing Page"></a>
   <a href="https://scorecard.dev/viewer/?uri=github.com/mcp-tool-shop-org/plain-sight"><img src="https://api.scorecard.dev/projects/github.com/mcp-tool-shop-org/plain-sight/badge" alt="OpenSSF Scorecard"></a>
+  <a href="https://www.bestpractices.dev/projects/17756"><img src="https://www.bestpractices.dev/projects/17756/badge" alt="OpenSSF Best Practices"></a>
 </p>
 
 [![M8ven Score](https://m8ven.ai/badge/mcp/mcp-tool-shop-org/plain-sight)](https://m8ven.ai/mcp/mcp-tool-shop-org/plain-sight?s=readme)

@@ -15,6 +15,7 @@ Kept free of torch/PIL imports so the contract is testable without a model.
 
 import json
 import os
+import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -68,9 +69,11 @@ def write_sidecar_atomic(path: str | Path, text: str) -> None:
     """
     dest = Path(path)
     dest.parent.mkdir(parents=True, exist_ok=True)
-    tmp = dest.with_name(dest.name + ".tmp")
+    fd, name = tempfile.mkstemp(dir=dest.parent, suffix=".tmp")
+    tmp = Path(name)
     try:
-        tmp.write_bytes(text.encode("utf-8"))
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(text.encode("utf-8"))
         os.replace(tmp, dest)
     except BaseException:
         try:

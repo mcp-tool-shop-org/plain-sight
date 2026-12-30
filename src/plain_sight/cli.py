@@ -275,9 +275,13 @@ def _cmd_batch(args: argparse.Namespace, engine: Florence2Engine) -> int:
     t0 = time.perf_counter()
     last_beat_t = t0
     last_beat_i = 0
+    pending = [image for image in images if args.overwrite
+               or not sidecar_is_complete(sidecar_path_for(image, out_dir))]
+    captions = engine.captions(pending, args.detail, args.max_new_tokens)
+    scheduled = set(pending)
     for i, image in enumerate(images, 1):
         sidecar = sidecar_path_for(image, out_dir)
-        if sidecar_is_complete(sidecar) and not args.overwrite:
+        if image not in scheduled:
             skipped += 1
             image_entries.append({
                 "image": str(image),
@@ -285,10 +289,10 @@ def _cmd_batch(args: argparse.Namespace, engine: Florence2Engine) -> int:
                 "status": "skipped_existing",
             })
         else:
+            caption = next(captions)
             try:
-                caption = engine.describe(
-                    str(image), detail=args.detail, max_new_tokens=args.max_new_tokens
-                )
+                if isinstance(caption, Exception):
+                    raise caption
                 write_sidecar_atomic(
                     sidecar, compose_caption(args.prefix, caption, args.suffix)
                 )

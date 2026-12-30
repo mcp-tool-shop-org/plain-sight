@@ -69,7 +69,7 @@ mcp = FastMCP(name="plain-sight")
 
 engine = Florence2Engine(
     model_id=DEFAULT_MODEL_ID,
-    revision=os.environ.get("PLAIN_SIGHT_MODEL_REVISION", DEFAULT_MODEL_REVISION),
+    revision=DEFAULT_MODEL_REVISION,
     cache_dir=DEFAULT_CACHE_DIR,
     device=DEFAULT_DEVICE,
     dtype=DEFAULT_DTYPE,
@@ -96,6 +96,31 @@ _HONESTY_GUIDANCE = (
 # Error mapping — one place so every tool returns the same actionable shape
 # ---------------------------------------------------------------------------
 
+def _inside(path: str | Path) -> Path:
+    """MCP file access is limited to the operator-selected dataset root."""
+    root = Path(os.environ.get("PLAIN_SIGHT_ROOT") or os.getcwd()).resolve(strict=True)
+    if root == Path(root.anchor) or any(":" in part for part in Path(path).parts if part != Path(path).anchor):
+        raise ValueError("Select a dataset directory and ordinary file names")
+    candidate = root / path
+    if not root.is_dir() or not candidate.is_relative_to(root) or ".." in candidate.parts:
+        raise ValueError("Path outside the configured dataset root")
+    try:
+        resolved = candidate.resolve()
+    except RuntimeError as exc:
+        raise ValueError("Cannot resolve dataset path") from exc
+    if not resolved.is_relative_to(root) or resolved != candidate:
+        raise ValueError("Use a direct path inside the configured dataset root")
+    return resolved
+
+
+def _image(path: str) -> str:
+    from plain_sight.sidecars import IMAGE_EXTS
+    resolved = _inside(path)
+    if resolved.suffix.lower() not in IMAGE_EXTS:
+        raise ValueError("Expected an image file")
+    return str(resolved)
+
+
 def _tool_error(exc: Exception) -> ToolError:
     """Map an engine exception to a consistent, actionable ToolError."""
     if isinstance(exc, FileNotFoundError):
@@ -104,7 +129,7 @@ def _tool_error(exc: Exception) -> ToolError:
         return ToolError(f"Invalid input: {exc}")
     if isinstance(exc, OSError):
         return ToolError(f"Invalid path or I/O error: {exc.strerror or exc}")
-    if "out of memory" in str(exc).lower() or exc.__class__.__name__ == "OutOfMemoryError":
+    if isinstance(exc, MemoryError) or "out of memory" in str(exc).lower() or exc.__class__.__name__ == "OutOfMemoryError":
         return ToolError(
             "GPU out of memory. Try PLAIN_SIGHT_DTYPE=float16 (halves VRAM), "
             "or PLAIN_SIGHT_DEVICE=cpu."
@@ -128,10 +153,9 @@ def _ensure_model() -> None:
     try:
         engine._ensure_loaded()
     except Exception as e:  # noqa: BLE001 — MCP boundary: structured ToolError
-        raise ToolError(
-            f"Model not loaded: {e}. Check PLAIN_SIGHT_MODEL_DIR, "
-            "PLAIN_SIGHT_DEVICE, and network (first load downloads ~1.5 GB)."
-        ) from None
+        if isinstance(e, MemoryError) or "out of memory" in str(e).lower() or type(e).__name__ == "OutOfMemoryError":
+            raise _tool_error(e) from None
+        raise ToolError("Model not loaded. Check the model directory, revision and device.") from None
 
 
 # ---------------------------------------------------------------------------
@@ -168,7 +192,7 @@ def describe_image(
         engine._validate_max_new_tokens(max_new_tokens)
         if not isinstance(image_path, str) or not image_path or "\x00" in image_path:
             raise ValueError(f"Invalid image path: {image_path!r}")
-        resolved = str(Path(image_path).resolve())
+        resolved = _image(image_path)
         engine._validate_image_path(resolved)
     except (ValueError, OSError) as e:
         raise _tool_error(e) from None
@@ -235,12 +259,12 @@ def describe_batch(
         if out_dir is not None:
             if "\x00" in out_dir:
                 raise ValueError("Output directory must not contain NUL bytes")
-            out_dir_path = Path(out_dir).resolve()
+            out_dir_path = _inside(out_dir)
         resolved: list[str] = []
         for p in image_paths:
             if not isinstance(p, str) or not p or "\x00" in p:
                 raise ValueError(f"Invalid image path: {p!r}")
-            resolved.append(str(Path(p).resolve()))
+            resolved.append(_image(p))
     except (ValueError, OSError) as e:
         raise _tool_error(e) from None
     results: list[dict] = []
@@ -273,7 +297,7 @@ def describe_batch(
         if manifest_path:
             if "\x00" in manifest_path:
                 raise ValueError("Manifest path must not contain NUL bytes")
-            manifest = Path(manifest_path).resolve()
+            manifest = _inside(manifest_path)
         if manifest is not None:
             hit = manifest_collides_with_sidecars(manifest, resolved, out_dir_path)
             if hit is not None:
@@ -281,21 +305,37 @@ def describe_batch(
                     f"Manifest path collides with sidecar {hit} — pick a .json path "
                     "that is not a caption sidecar."
                 )
+            if manifest.suffix.lower() != ".json":
+                raise ValueError("Manifest must have a .json extension")
+            if manifest.exists():
+                raise ValueError("Choose a new manifest path")
+        if write_sidecars:
+            for path in resolved:
+                _inside(sidecar_path_for(path, out_dir_path))
         if out_dir_path is not None:
             out_dir_path.mkdir(parents=True, exist_ok=True)
     except (ValueError, OSError) as e:
         raise _tool_error(e) from None
 
-    _ensure_model()
+    pending = [path for path in resolved if not write_sidecars or overwrite
+               or not sidecar_is_complete(sidecar_path_for(path, out_dir_path))]
+    if pending:
+        _ensure_model()
+    try:
+        captions = engine.captions(pending, detail, max_new_tokens)
+    except ValueError as exc:
+        raise _tool_error(exc) from None
     for path in resolved:
         sidecar = sidecar_path_for(path, out_dir_path) if write_sidecars else None
-        if sidecar is not None and sidecar_is_complete(sidecar) and not overwrite:
+        if path not in pending:
             skipped += 1
             results.append({"path": path, "sidecar": str(sidecar), "skipped_existing": True})
             image_entries.append({"image": path, "sidecar": str(sidecar), "status": "skipped_existing"})
             continue
         try:
-            caption = engine.describe(path, detail=detail, max_new_tokens=max_new_tokens)
+            caption = next(captions)
+            if isinstance(caption, Exception):
+                raise caption
             text = compose_caption(prefix, caption, suffix)
             item: dict = {"path": path}
             if sidecar is not None:
@@ -328,31 +368,34 @@ def describe_batch(
             image_entries.append({"image": path, "sidecar": str(sidecar) if sidecar else None, "status": "failed"})
         except Exception as e:  # noqa: BLE001 — isolate per-item failure in batch
             logger.debug("batch item failed: %s", e)
-            errors.append({"path": path, "error": "description failed"})
+            errors.append({"path": path, "error": str(_tool_error(e))})
             image_entries.append({"image": path, "sidecar": str(sidecar) if sidecar else None, "status": "failed"})
 
     if manifest is not None:
         info = engine.status()
-        write_batch_manifest(manifest, {
-            "plain_sight_version": info["plain_sight_version"],
-            "torch_version": info["torch_version"],
-            "transformers_version": info["transformers_version"],
-            "model_id": info["model_id"],
-            "revision_requested": info["revision_requested"],
-            "revision_resolved": info["revision_resolved"],
-            "device": info["device"],
-            "dtype": info["dtype"],
-            "num_beams": info["num_beams"],
-            "detail": detail,
-            "max_new_tokens": max_new_tokens if max_new_tokens is not None else DEFAULT_MAX_NEW_TOKENS,
-            "prefix": prefix,
-            "suffix": suffix,
-            "total": len(resolved),
-            "written": len(results) - skipped,
-            "skipped_existing": skipped,
-            "failed": len(errors),
-            "images": image_entries,
-        })
+        try:
+            write_batch_manifest(_inside(manifest), {
+                "plain_sight_version": info["plain_sight_version"],
+                "torch_version": info["torch_version"],
+                "transformers_version": info["transformers_version"],
+                "model_id": info["model_id"],
+                "revision_requested": info["revision_requested"],
+                "revision_resolved": info["revision_resolved"],
+                "device": info["device"],
+                "dtype": info["dtype"],
+                "num_beams": info["num_beams"],
+                "detail": detail,
+                "max_new_tokens": max_new_tokens if max_new_tokens is not None else DEFAULT_MAX_NEW_TOKENS,
+                "prefix": prefix,
+                "suffix": suffix,
+                "total": len(resolved),
+                "written": len(results) - skipped,
+                "skipped_existing": skipped,
+                "failed": len(errors),
+                "images": image_entries,
+            })
+        except (ValueError, OSError) as exc:
+            raise ToolError("Cannot write batch manifest. Check the destination and permissions.") from exc
 
     elapsed = round((time.perf_counter() - t0) * 1000)
     logger.debug("describe_batch completed in %.3fs", elapsed / 1000)
@@ -397,7 +440,7 @@ def read_text(
         engine._validate_max_new_tokens(max_new_tokens)
         if not isinstance(image_path, str) or not image_path or "\x00" in image_path:
             raise ValueError(f"Invalid image path: {image_path!r}")
-        resolved = str(Path(image_path).resolve())
+        resolved = _image(image_path)
         engine._validate_image_path(resolved)
     except (ValueError, OSError) as e:
         raise _tool_error(e) from None

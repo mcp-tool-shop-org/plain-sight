@@ -11,6 +11,8 @@ All configuration is environment variables — nothing is written to config file
 
 | Variable | Default | What it does |
 |----------|---------|--------------|
+| `PLAIN_SIGHT_ROOT` | Working directory | Dedicated MCP dataset directory. Choose a folder containing only images and captions the client may access. Use direct paths without symlinks and a new .json file for each manifest. |
+| `PLAIN_SIGHT_BATCH_SIZE` | `4` | Images per forward pass, from 1 to 16. Reduce this if memory is limited. |
 | `PLAIN_SIGHT_MODEL_ID` | `florence-community/Florence-2-large` | HuggingFace model to load |
 | `PLAIN_SIGHT_MODEL_REVISION` | `4271c66b…` (**pinned**) | Model revision; the mechanism behind the reproducibility claim |
 | `PLAIN_SIGHT_MODEL_DIR` | HF default cache | Explicit HuggingFace hub directory |

@@ -338,6 +338,7 @@ class TestBatchContinuesOnRuntimeError:
     """PS-004: one RuntimeError must not abort the batch or swallow the summary."""
 
     def test_runtime_error_on_one_image_is_partial_success(self, tmp_path, monkeypatch, capsys):
+        monkeypatch.setenv("PLAIN_SIGHT_BATCH_SIZE", "1")
         good = tmp_path / "good.png"
         bad = tmp_path / "bad.png"
         good.write_bytes(b"stub")

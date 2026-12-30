@@ -82,3 +82,9 @@ def cold_engine():
 @pytest.fixture()
 def text_image(tmp_path):
     return make_text_image(tmp_path / "stop_the_train.png")
+
+
+@pytest.fixture(autouse=True)
+def dataset_root(request, monkeypatch):
+    if "tmp_path" in request.fixturenames:
+        monkeypatch.setenv("PLAIN_SIGHT_ROOT", str(request.getfixturevalue("tmp_path")))

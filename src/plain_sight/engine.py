@@ -31,6 +31,7 @@ import logging
 import os
 import sys
 import threading
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import torch
@@ -144,7 +145,7 @@ class Florence2Engine:
         self.model_id = model_id
         self.cache_dir = cache_dir
         self.device = device
-        self.revision = revision
+        self.revision = (revision or "").strip() or PINNED_MODEL_REVISION
         self.dtype = None if dtype in (None, "", "none", "float32") else dtype
         self.num_beams = num_beams
         self._model = None
@@ -152,6 +153,8 @@ class Florence2Engine:
         # Serialize GPU forward passes — safe for concurrent callers, and
         # effectively free (inference is GPU-bound and serial on one device).
         self._forward_lock = threading.Lock()
+        self._load_lock = threading.Lock()
+        self._load_failed = False
         if eager_load is None:
             eager_load = os.environ.get("PLAIN_SIGHT_EAGER_LOAD", "").strip().lower() in (
                 "1", "true", "yes", "on",
@@ -178,6 +181,11 @@ class Florence2Engine:
         if self._model is not None:
             return
 
+        with self._load_lock:
+            if not self.loaded:
+                self._load()
+
+    def _load(self):
         from transformers import AutoProcessor
 
         logger.info("Loading %s ...", self.model_id)
@@ -190,7 +198,11 @@ class Florence2Engine:
 
         try:
             processor = AutoProcessor.from_pretrained(self.model_id, **kwargs)
-            model = None
+            if self.dtype in ("float16", "bfloat16"):
+                kwargs["torch_dtype"] = getattr(torch, self.dtype)
+            elif self.dtype is not None:
+                logger.warning("Unknown dtype %s, keeping full precision", self.dtype)
+                self.dtype = None
             try:
                 from transformers import AutoModelForImageTextToText
 
@@ -207,18 +219,8 @@ class Florence2Engine:
                 )
             model = model.eval().to(self.device)
 
-            if self.dtype == "float16":
-                model = model.half()
-                logger.info("Applied float16 (half precision)")
-            elif self.dtype == "bfloat16":
-                model = model.bfloat16()
-                logger.info("Applied bfloat16 precision")
-            elif self.dtype is not None:
-                logger.warning(
-                    "Unknown PLAIN_SIGHT_DTYPE '%s', keeping full precision", self.dtype
-                )
-                self.dtype = None
         except Exception as exc:
+            self._load_failed = True
             self._model = None
             self._processor = None
             logger.error(
@@ -235,11 +237,12 @@ class Florence2Engine:
             )
             raise
 
+        param_count = sum(p.numel() for p in model.parameters())
+        self._load_failed = False
         # Commit only after full success
         self._processor = processor
         self._model = model
 
-        param_count = sum(p.numel() for p in self._model.parameters())
         logger.info("Loaded on %s, %.0fM params", self.device, param_count / 1e6)
 
     # -- validation (runs BEFORE model load) ---------------------------------
@@ -312,30 +315,70 @@ class Florence2Engine:
         Deterministic: ``do_sample=False`` + beam search. The same
         model/image/task reproduces the same text.
         """
-        inputs = self._processor(
-            text=task_token, images=image, return_tensors="pt"
-        ).to(self.device)
-        if self.dtype == "float16":
-            inputs["pixel_values"] = inputs["pixel_values"].half()
-        elif self.dtype == "bfloat16":
-            inputs["pixel_values"] = inputs["pixel_values"].bfloat16()
+        return self._generate_many([image], task_token, max_new_tokens)[0]
 
-        with self._forward_lock, torch.no_grad():
-            generated_ids = self._model.generate(
-                **inputs,
-                max_new_tokens=max_new_tokens,
-                num_beams=self.num_beams,
-                do_sample=False,
+    def _generate_many(self, images, task, tokens):
+        with self._forward_lock, torch.inference_mode():
+            inputs = self._processor(
+                text=[task] * len(images), images=images, padding=True, return_tensors="pt"
+            ).to(self.device)
+            if self.dtype:
+                inputs["pixel_values"] = inputs["pixel_values"].to(getattr(torch, self.dtype))
+            ids = self._model.generate(
+                **inputs, max_new_tokens=tokens, num_beams=self.num_beams, do_sample=False
             )
+            rows = self._processor.batch_decode(ids, skip_special_tokens=False)
+            return [
+                str(self._processor.post_process_generation(
+                    row, task=task, image_size=image.size
+                ).get(task, "")).strip()
+                for row, image in zip(rows, images, strict=True)
+            ]
 
-        raw = self._processor.batch_decode(generated_ids, skip_special_tokens=False)[0]
-        parsed = self._processor.post_process_generation(
-            raw, task=task_token, image_size=(image.width, image.height)
-        )
-        text = parsed.get(task_token, "")
-        if not isinstance(text, str):  # region tasks return dicts; ours never should
-            text = str(text)
-        return text.strip()
+    def captions(self, paths, detail, max_new_tokens):
+        """Yield text or per-image errors in input order, with one batch of lookahead."""
+        size = int(os.environ.get("PLAIN_SIGHT_BATCH_SIZE", "4"))
+        if not 1 <= size <= 16:
+            raise ValueError("PLAIN_SIGHT_BATCH_SIZE must be between 1 and 16")
+        task = self._validate_detail(detail)
+        tokens = self._validate_max_new_tokens(max_new_tokens)
+        return self._caption_groups(paths, size, detail, task, tokens)
+
+    def _caption_groups(self, paths, size, detail, task, tokens):
+        if not paths:
+            return
+        if len(paths) == 1 or size == 1:
+            for path in paths:
+                try:
+                    yield self.describe(str(path), detail=detail, max_new_tokens=tokens)
+                except (ValueError, RuntimeError, MemoryError, OSError) as exc:
+                    if self._load_failed:
+                        raise
+                    yield exc
+            return
+        self._ensure_loaded()
+
+        def decode(path):
+            try:
+                return self._open_image(self._validate_image_path(str(path)))
+            except (ValueError, OSError) as exc:
+                return exc
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            pending = [pool.submit(decode, p) for p in paths[:size]]
+            for i in range(size, len(paths) + size, size):
+                group = [f.result() for f in pending]
+                pending = [pool.submit(decode, p) for p in paths[i:i + size]]
+                images = [x for x in group if isinstance(x, Image.Image)]
+                try:
+                    texts = iter(self._generate_many(images, task, tokens) if images else [])
+                except (ValueError, RuntimeError, MemoryError, OSError) as exc:
+                    texts = iter([exc] * len(images))
+                finally:
+                    for image in images:
+                        image.close()
+                for item in group:
+                    yield item if isinstance(item, Exception) else next(texts)
 
     def describe(
         self,
@@ -352,16 +395,16 @@ class Florence2Engine:
         tokens = self._validate_max_new_tokens(max_new_tokens)
         path = self._validate_image_path(image_path)
         self._ensure_loaded()
-        image = self._open_image(path)
-        return self._generate(image, task, tokens)
+        with self._open_image(path) as image:
+            return self._generate(image, task, tokens)
 
     def ocr(self, image_path: str, max_new_tokens: int | None = None) -> str:
         """Extract visible text from an image (<OCR> task). Returns the text."""
         tokens = self._validate_max_new_tokens(max_new_tokens)
         path = self._validate_image_path(image_path)
         self._ensure_loaded()
-        image = self._open_image(path)
-        return self._generate(image, OCR_TASK, tokens)
+        with self._open_image(path) as image:
+            return self._generate(image, OCR_TASK, tokens)
 
     def resolved_revision(self) -> str | None:
         """Commit hash of the loaded weights, or None if not loaded / unavailable."""

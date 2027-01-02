@@ -84,6 +84,17 @@ def write_sidecar_atomic(path: str | Path, text: str) -> None:
         raise
 
 
+def _collision_key(path: Path) -> tuple[Path, str]:
+    """Normalize a sidecar or manifest path for cross-platform collision detection.
+
+    Resolves relative segments (e.g. ``dir/./a.txt`` vs ``dir/a.txt``) and
+    case-folds the filename so case-only stem clashes (``Photo.png`` vs
+    ``photo.jpg``) are detected even on case-sensitive filesystems.
+    """
+    resolved = path.resolve()
+    return (resolved.parent, resolved.name.casefold())
+
+
 def manifest_collides_with_sidecars(
     manifest_path: str | Path,
     images: list[str | Path],
@@ -92,10 +103,10 @@ def manifest_collides_with_sidecars(
     """Return the sidecar path that equals ``manifest_path``, else None."""
     if "\x00" in str(manifest_path):
         raise ValueError("Manifest path must not contain NUL bytes")
-    target = Path(manifest_path).resolve()
+    target_key = _collision_key(Path(manifest_path))
     for raw in images:
         sidecar = sidecar_path_for(raw, out_dir).resolve()
-        if sidecar == target:
+        if _collision_key(sidecar) == target_key:
             return sidecar
     return None
 
@@ -121,12 +132,20 @@ def find_sidecar_collisions(
     Only genuinely contested paths appear — a sidecar claimed by exactly one
     image is not in the result. An empty dict means the batch is safe to write.
     """
-    groups: dict[Path, list[Path]] = {}
+    groups: dict[tuple[Path, str], tuple[Path, list[Path]]] = {}
     for raw in images:
         image = Path(raw)
         sidecar = sidecar_path_for(image, out_dir)
-        groups.setdefault(sidecar, []).append(image)
-    return {path: claimants for path, claimants in groups.items() if len(claimants) > 1}
+        key = _collision_key(sidecar)
+        if key not in groups:
+            groups[key] = (sidecar, [image])
+        else:
+            groups[key][1].append(image)
+    return {
+        canonical_path: claimants
+        for canonical_path, claimants in groups.values()
+        if len(claimants) > 1
+    }
 
 
 @dataclasses.dataclass(frozen=True)
@@ -163,15 +182,23 @@ def plan_batch(
     ``write_sidecars`` is True and ``overwrite`` is False).
     """
     resolved_pairs: list[tuple[Path, Path | None]] = []
-    groups: dict[Path, list[Path]] = {}
+    groups: dict[tuple[Path, str], tuple[Path, list[Path]]] = {}
     for raw in images:
         image = Path(raw)
         sidecar = sidecar_path_for(image, out_dir) if write_sidecars else None
         resolved_pairs.append((image, sidecar))
         if sidecar is not None:
-            groups.setdefault(sidecar, []).append(image)
+            key = _collision_key(sidecar)
+            if key not in groups:
+                groups[key] = (sidecar, [image])
+            else:
+                groups[key][1].append(image)
 
-    collisions = {path: claimants for path, claimants in groups.items() if len(claimants) > 1}
+    collisions = {
+        canonical_path: claimants
+        for canonical_path, claimants in groups.values()
+        if len(claimants) > 1
+    }
     if collisions:
         items = tuple(BatchItem(image=img, sidecar=sc, skip_existing=False) for img, sc in resolved_pairs)
         return BatchPlan(
@@ -211,9 +238,9 @@ def manifest_collides_with_plan(
     """Check whether ``manifest_path`` collides with any precomputed sidecar in ``plan``."""
     if "\x00" in str(manifest_path):
         raise ValueError("Manifest path must not contain NUL bytes")
-    target = Path(manifest_path).resolve()
+    target_key = _collision_key(Path(manifest_path))
     for item in plan.items:
-        if item.sidecar is not None and item.sidecar.resolve() == target:
+        if item.sidecar is not None and _collision_key(item.sidecar) == target_key:
             return item.sidecar.resolve()
     return None
 

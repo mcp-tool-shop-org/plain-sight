@@ -36,7 +36,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import torch
-from PIL import Image
+from PIL import Image, ImageOps
 
 from plain_sight import __version__ as _package_version
 
@@ -290,12 +290,17 @@ class Florence2Engine:
 
     @staticmethod
     def _open_image(path: Path) -> Image.Image:
-        """Open a validated path as RGB, with actionable errors."""
+        """Open a validated path as RGB with EXIF orientation applied and actionable errors."""
         try:
             with warnings.catch_warnings():
                 warnings.simplefilter("error", Image.DecompressionBombWarning)
                 with Image.open(path) as img:
-                    return img.convert("RGB")
+                    oriented = ImageOps.exif_transpose(img)
+                    try:
+                        return oriented.convert("RGB")
+                    finally:
+                        if oriented is not img:
+                            oriented.close()
         except (Image.DecompressionBombError, Image.DecompressionBombWarning):
             raise ValueError(f"Image too large (possible decompression bomb): {path}") from None
         except (
@@ -331,12 +336,20 @@ class Florence2Engine:
                 **inputs, max_new_tokens=tokens, num_beams=self.num_beams, do_sample=False
             )
             rows = self._processor.batch_decode(ids, skip_special_tokens=False)
-            return [
-                str(self._processor.post_process_generation(
-                    row, task=task, image_size=image.size
-                ).get(task, "")).strip()
-                for row, image in zip(rows, images, strict=True)
-            ]
+            results: list[str] = []
+            for row, image in zip(rows, images, strict=True):
+                try:
+                    parsed = self._processor.post_process_generation(
+                        row, task=task, image_size=image.size
+                    )
+                    if not isinstance(parsed, dict):
+                        raise TypeError(
+                            f"post_process_generation returned {type(parsed).__name__}, expected dict"
+                        )
+                    results.append(str(parsed.get(task, "")).strip())
+                except (TypeError, KeyError, IndexError, AttributeError) as exc:
+                    raise ValueError(f"Failed to post-process model output: {exc}") from exc
+            return results
 
     @staticmethod
     def _is_oom(exc: BaseException) -> bool:

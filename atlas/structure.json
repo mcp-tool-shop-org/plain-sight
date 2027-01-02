@@ -637,31 +637,36 @@
             },
             {
               "in": "_execute_batch_plan",
+              "kind": "raise",
+              "line": 222
+            },
+            {
+              "in": "_execute_batch_plan",
               "kind": "except",
-              "line": 230
+              "line": 231
             },
             {
               "in": "main",
               "kind": "except",
-              "line": 387
+              "line": 388
             },
             {
               "in": "main",
               "kind": "except",
-              "line": 390
+              "line": 391
             },
             {
               "in": "main",
               "kind": "except",
-              "line": 393
+              "line": 394
             },
             {
               "in": "main",
               "kind": "except",
-              "line": 400
+              "line": 401
             }
           ],
-          "hash": "c48a4b90a73e767a24326a09bd443da9ed8466d8af8acad81a4d496488e222b9",
+          "hash": "d393037435e10593e327b23509fc7e44224aba039b32b9a4f70bef4d9cb0e18c",
           "importsFiles": [
             "src/plain_sight/__init__.py",
             "src/plain_sight/engine.py",
@@ -708,14 +713,14 @@
                   "target": null
                 },
                 {
-                  "line": 221,
+                  "line": 220,
                   "name": "compose_caption",
                   "target": {
                     "file": "src/plain_sight/sidecars.py"
                   }
                 },
                 {
-                  "line": 220,
+                  "line": 223,
                   "name": "write_sidecar_atomic",
                   "target": {
                     "file": "src/plain_sight/sidecars.py"
@@ -730,12 +735,12 @@
             {
               "calls": [
                 {
-                  "line": 250,
+                  "line": 251,
                   "name": "describe",
                   "target": null
                 },
                 {
-                  "line": 257,
+                  "line": 258,
                   "name": "output_provenance",
                   "target": null
                 }
@@ -748,12 +753,12 @@
             {
               "calls": [
                 {
-                  "line": 266,
+                  "line": 267,
                   "name": "ocr",
                   "target": null
                 },
                 {
-                  "line": 268,
+                  "line": 269,
                   "name": "ocr_envelope",
                   "target": null
                 }
@@ -766,21 +771,21 @@
             {
               "calls": [
                 {
-                  "line": 278,
+                  "line": 279,
                   "name": "iter_image_files",
                   "target": {
                     "file": "src/plain_sight/sidecars.py"
                   }
                 },
                 {
-                  "line": 285,
+                  "line": 286,
                   "name": "plan_batch",
                   "target": {
                     "file": "src/plain_sight/sidecars.py"
                   }
                 },
                 {
-                  "line": 292,
+                  "line": 293,
                   "name": "manifest_collides_with_plan",
                   "target": {
                     "file": "src/plain_sight/sidecars.py"
@@ -793,7 +798,7 @@
                   "via": "_execute_batch_plan"
                 },
                 {
-                  "line": 221,
+                  "line": 220,
                   "name": "compose_caption",
                   "target": {
                     "file": "src/plain_sight/sidecars.py"
@@ -801,7 +806,7 @@
                   "via": "_execute_batch_plan"
                 },
                 {
-                  "line": 220,
+                  "line": 223,
                   "name": "write_sidecar_atomic",
                   "target": {
                     "file": "src/plain_sight/sidecars.py"
@@ -809,26 +814,26 @@
                   "via": "_execute_batch_plan"
                 },
                 {
-                  "line": 331,
+                  "line": 332,
                   "name": "status",
                   "target": null
                 },
                 {
-                  "line": 330,
+                  "line": 331,
                   "name": "build_batch_manifest_payload",
                   "target": {
                     "file": "src/plain_sight/sidecars.py"
                   }
                 },
                 {
-                  "line": 328,
+                  "line": 329,
                   "name": "write_batch_manifest",
                   "target": {
                     "file": "src/plain_sight/sidecars.py"
                   }
                 },
                 {
-                  "line": 352,
+                  "line": 353,
                   "name": "output_provenance",
                   "target": null
                 }
@@ -841,7 +846,7 @@
             {
               "calls": [
                 {
-                  "line": 360,
+                  "line": 361,
                   "name": "status",
                   "target": null
                 }
@@ -854,7 +859,7 @@
             {
               "calls": [
                 {
-                  "line": 365,
+                  "line": 366,
                   "name": "selftest",
                   "target": null
                 }
@@ -867,7 +872,7 @@
             {
               "calls": [
                 {
-                  "line": 371,
+                  "line": 372,
                   "name": "configure_logging",
                   "target": {
                     "file": "src/plain_sight/engine.py"
@@ -883,38 +888,38 @@
                   "via": "build_parser"
                 },
                 {
-                  "line": 374,
+                  "line": 375,
                   "name": "Florence2Engine",
                   "target": {
                     "file": "src/plain_sight/engine.py"
                   }
                 },
                 {
-                  "line": 250,
+                  "line": 251,
                   "name": "describe",
                   "target": null,
                   "via": "_cmd_describe"
                 },
                 {
-                  "line": 257,
+                  "line": 258,
                   "name": "output_provenance",
                   "target": null,
                   "via": "_cmd_describe"
                 },
                 {
-                  "line": 266,
+                  "line": 267,
                   "name": "ocr",
                   "target": null,
                   "via": "_cmd_ocr"
                 },
                 {
-                  "line": 268,
+                  "line": 269,
                   "name": "ocr_envelope",
                   "target": null,
                   "via": "_cmd_ocr"
                 },
                 {
-                  "line": 278,
+                  "line": 279,
                   "name": "iter_image_files",
                   "target": {
                     "file": "src/plain_sight/sidecars.py"
@@ -922,7 +927,15 @@
                   "via": "_cmd_batch"
                 },
                 {
-                  "line": 285,
+                  "inner": [
+                    {
+                      "line": 94,
+                      "name": "resolve",
+                      "target": null,
+                      "via": "_collision_key"
+                    }
+                  ],
+                  "line": 286,
                   "name": "plan_batch",
                   "target": {
                     "file": "src/plain_sight/sidecars.py"
@@ -930,7 +943,15 @@
                   "via": "_cmd_batch"
                 },
                 {
-                  "line": 292,
+                  "inner": [
+                    {
+                      "line": 94,
+                      "name": "resolve",
+                      "target": null,
+                      "via": "_collision_key"
+                    }
+                  ],
+                  "line": 293,
                   "name": "manifest_collides_with_plan",
                   "target": {
                     "file": "src/plain_sight/sidecars.py"
@@ -944,7 +965,7 @@
                   "via": "_execute_batch_plan"
                 },
                 {
-                  "line": 221,
+                  "line": 220,
                   "name": "compose_caption",
                   "target": {
                     "file": "src/plain_sight/sidecars.py"
@@ -952,7 +973,7 @@
                   "via": "_execute_batch_plan"
                 },
                 {
-                  "line": 220,
+                  "line": 223,
                   "name": "write_sidecar_atomic",
                   "target": {
                     "file": "src/plain_sight/sidecars.py"
@@ -960,13 +981,13 @@
                   "via": "_execute_batch_plan"
                 },
                 {
-                  "line": 331,
+                  "line": 332,
                   "name": "status",
                   "target": null,
                   "via": "_cmd_batch"
                 },
                 {
-                  "line": 330,
+                  "line": 331,
                   "name": "build_batch_manifest_payload",
                   "target": {
                     "file": "src/plain_sight/sidecars.py"
@@ -974,7 +995,7 @@
                   "via": "_cmd_batch"
                 },
                 {
-                  "line": 328,
+                  "line": 329,
                   "name": "write_batch_manifest",
                   "target": {
                     "file": "src/plain_sight/sidecars.py"
@@ -982,19 +1003,19 @@
                   "via": "_cmd_batch"
                 },
                 {
-                  "line": 352,
+                  "line": 353,
                   "name": "output_provenance",
                   "target": null,
                   "via": "_cmd_batch"
                 },
                 {
-                  "line": 360,
+                  "line": 361,
                   "name": "status",
                   "target": null,
                   "via": "_cmd_status"
                 },
                 {
-                  "line": 365,
+                  "line": 366,
                   "name": "selftest",
                   "target": null,
                   "via": "_cmd_selftest"
@@ -1088,75 +1109,90 @@
             {
               "in": "_open_image",
               "kind": "except",
-              "line": 299
+              "line": 304
             },
             {
               "in": "_open_image",
               "kind": "raise",
-              "line": 300
+              "line": 305
             },
             {
               "in": "_open_image",
               "kind": "except",
-              "line": 301
+              "line": 306
             },
             {
               "in": "_open_image",
               "kind": "raise",
-              "line": 309
+              "line": 314
+            },
+            {
+              "in": "_generate_many",
+              "kind": "raise",
+              "line": 346
+            },
+            {
+              "in": "_generate_many",
+              "kind": "except",
+              "line": 350
+            },
+            {
+              "in": "_generate_many",
+              "kind": "raise",
+              "line": 351
             },
             {
               "in": "_clear_cuda_cache",
               "kind": "except",
-              "line": 353
+              "line": 366
             },
             {
               "in": "_generate_group_isolated",
               "kind": "except",
-              "line": 370
+              "line": 383
             },
             {
               "in": "_generate_group_isolated",
               "kind": "raise",
-              "line": 372
+              "line": 385
             },
             {
               "in": "_generate_group_isolated",
               "kind": "except",
-              "line": 387
-            },
-            {
-              "in": "captions",
-              "kind": "except",
-              "line": 399
-            },
-            {
-              "in": "captions",
-              "kind": "raise",
               "line": 400
             },
             {
               "in": "captions",
+              "kind": "except",
+              "line": 412
+            },
+            {
+              "in": "captions",
               "kind": "raise",
-              "line": 402
+              "line": 413
+            },
+            {
+              "in": "captions",
+              "kind": "raise",
+              "line": 415
             },
             {
               "in": "_caption_groups",
               "kind": "except",
-              "line": 414
+              "line": 427
             },
             {
               "in": "_caption_groups",
               "kind": "raise",
-              "line": 416
+              "line": 429
             },
             {
               "in": "decode",
               "kind": "except",
-              "line": 426
+              "line": 439
             }
           ],
-          "hash": "909aa2fef6f6c09f8f46a15b253da7d39a18de3b9604f8d1bcb56ce512f847f8",
+          "hash": "75d5440526fe0c07a15337bed7319715638400be85e88337890e54088c745af1",
           "importsFiles": [
             "src/plain_sight/__init__.py"
           ],
@@ -1340,71 +1376,76 @@
             },
             {
               "in": "describe_batch",
-              "kind": "except",
-              "line": 385
+              "kind": "raise",
+              "line": 374
             },
             {
               "in": "describe_batch",
               "kind": "except",
-              "line": 388
+              "line": 387
             },
             {
               "in": "describe_batch",
               "kind": "except",
-              "line": 392
+              "line": 390
             },
             {
               "in": "describe_batch",
               "kind": "except",
-              "line": 400
+              "line": 394
             },
             {
               "in": "describe_batch",
               "kind": "except",
-              "line": 423
+              "line": 402
+            },
+            {
+              "in": "describe_batch",
+              "kind": "except",
+              "line": 425
             },
             {
               "in": "describe_batch",
               "kind": "raise",
-              "line": 424
+              "line": 426
             },
             {
               "in": "read_text",
               "kind": "raise",
-              "line": 468
+              "line": 470
             },
             {
               "in": "read_text",
               "kind": "except",
-              "line": 471
+              "line": 473
             },
             {
               "in": "read_text",
               "kind": "raise",
-              "line": 472
+              "line": 474
             },
             {
               "in": "read_text",
               "kind": "except",
-              "line": 476
+              "line": 478
             },
             {
               "in": "read_text",
               "kind": "raise",
-              "line": 477
+              "line": 479
             },
             {
               "in": "sight_selftest",
               "kind": "except",
-              "line": 546
+              "line": 548
             },
             {
               "in": "sight_selftest",
               "kind": "raise",
-              "line": 547
+              "line": 549
             }
           ],
-          "hash": "1b85e5927abb611893bd0346611926fc04be513db7fafae49265a25ff8bc352d",
+          "hash": "4bf6ba637ebf96d8ab09d9623f00c1b82a1112250b344f5a3d7421081e72815b",
           "importsFiles": [
             "src/plain_sight/engine.py",
             "src/plain_sight/sidecars.py"
@@ -1583,14 +1624,14 @@
                   }
                 },
                 {
-                  "line": 373,
+                  "line": 375,
                   "name": "write_sidecar_atomic",
                   "target": {
                     "file": "src/plain_sight/sidecars.py"
                   }
                 },
                 {
-                  "line": 411,
+                  "line": 413,
                   "name": "status",
                   "receiver": "Florence2Engine",
                   "target": {
@@ -1598,21 +1639,21 @@
                   }
                 },
                 {
-                  "line": 410,
+                  "line": 412,
                   "name": "build_batch_manifest_payload",
                   "target": {
                     "file": "src/plain_sight/sidecars.py"
                   }
                 },
                 {
-                  "line": 408,
+                  "line": 410,
                   "name": "write_batch_manifest",
                   "target": {
                     "file": "src/plain_sight/sidecars.py"
                   }
                 },
                 {
-                  "line": 440,
+                  "line": 442,
                   "name": "output_provenance",
                   "receiver": "Florence2Engine",
                   "target": {
@@ -1628,7 +1669,7 @@
             {
               "calls": [
                 {
-                  "line": 466,
+                  "line": 468,
                   "name": "_validate_max_new_tokens",
                   "receiver": "Florence2Engine",
                   "target": {
@@ -1636,7 +1677,7 @@
                   }
                 },
                 {
-                  "line": 470,
+                  "line": 472,
                   "name": "_validate_image_path",
                   "receiver": "Florence2Engine",
                   "target": {
@@ -1653,7 +1694,7 @@
                   "via": "_ensure_model"
                 },
                 {
-                  "line": 475,
+                  "line": 477,
                   "name": "ocr",
                   "receiver": "Florence2Engine",
                   "target": {
@@ -1661,7 +1702,7 @@
                   }
                 },
                 {
-                  "line": 482,
+                  "line": 484,
                   "name": "ocr_envelope",
                   "receiver": "Florence2Engine",
                   "target": {
@@ -1677,7 +1718,7 @@
             {
               "calls": [
                 {
-                  "line": 506,
+                  "line": 508,
                   "name": "status",
                   "receiver": "Florence2Engine",
                   "target": {
@@ -1693,7 +1734,7 @@
             {
               "calls": [
                 {
-                  "line": 545,
+                  "line": 547,
                   "name": "selftest",
                   "receiver": "Florence2Engine",
                   "target": {
@@ -1709,6 +1750,8 @@
           ]
         },
         {
+          "entry": "manifest_collides_with_sidecars",
+          "entryRule": 4,
           "exports": [
             "build_batch_manifest_payload",
             "compose_caption",
@@ -1761,41 +1804,112 @@
             {
               "in": "manifest_collides_with_sidecars",
               "kind": "raise",
-              "line": 94
+              "line": 105
             },
             {
               "in": "manifest_collides_with_plan",
               "kind": "raise",
-              "line": 213
+              "line": 240
             },
             {
               "in": "iter_image_files",
               "kind": "raise",
-              "line": 266
+              "line": 293
             },
             {
               "in": "iter_image_files",
               "kind": "raise",
-              "line": 270
+              "line": 297
             },
             {
               "in": "iter_image_files",
               "kind": "except",
-              "line": 275
+              "line": 302
             },
             {
               "in": "iter_image_files",
               "kind": "raise",
-              "line": 276
+              "line": 303
             },
             {
               "in": "iter_image_files",
               "kind": "raise",
-              "line": 286
+              "line": 313
             }
           ],
-          "hash": "4d48085153a6a828e2c0bfad35323961082eb84508906b299fb45906d71b7b02",
-          "path": "src/plain_sight/sidecars.py"
+          "hash": "b5746746ef02d966e727365db5c903ac085d316426628a2dfc8fa0a6bbc03561",
+          "path": "src/plain_sight/sidecars.py",
+          "sequences": [
+            {
+              "calls": [
+                {
+                  "line": 94,
+                  "name": "resolve",
+                  "target": null
+                }
+              ],
+              "exported": false,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "_collision_key"
+            },
+            {
+              "calls": [
+                {
+                  "line": 94,
+                  "name": "resolve",
+                  "target": null,
+                  "via": "_collision_key"
+                }
+              ],
+              "exported": true,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "manifest_collides_with_sidecars"
+            },
+            {
+              "calls": [
+                {
+                  "line": 94,
+                  "name": "resolve",
+                  "target": null,
+                  "via": "_collision_key"
+                }
+              ],
+              "exported": true,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "find_sidecar_collisions"
+            },
+            {
+              "calls": [
+                {
+                  "line": 94,
+                  "name": "resolve",
+                  "target": null,
+                  "via": "_collision_key"
+                }
+              ],
+              "exported": true,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "plan_batch"
+            },
+            {
+              "calls": [
+                {
+                  "line": 94,
+                  "name": "resolve",
+                  "target": null,
+                  "via": "_collision_key"
+                }
+              ],
+              "exported": true,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "manifest_collides_with_plan"
+            }
+          ]
         }
       ],
       "frameworks": [
@@ -1830,7 +1944,7 @@
       "testRunners": [
         "pytest"
       ],
-      "testedBy": 7,
+      "testedBy": 8,
       "unresolvedSites": 0
     },
     {
@@ -1951,6 +2065,30 @@
           "path": "tests/test_gg10_plain_sight.py",
           "pytestStyle": true,
           "testFramework": "pytest"
+        },
+        {
+          "exports": [
+            "test_open_image_applies_exif_orientation",
+            "test_post_process_error_isolated_and_empty_caption_refuses_zero_byte_sidecar",
+            "test_sidecar_collisions_normalize_relative_and_case_clashes"
+          ],
+          "hash": "f6fdfe6b890c539494bf0a3b7802f0cab321ebff2b8a07157f5a8633d2aaef89",
+          "importOrder": [
+            "src/plain_sight/__init__.py",
+            "src/plain_sight/cli.py",
+            "src/plain_sight/server.py",
+            "src/plain_sight/engine.py",
+            "src/plain_sight/sidecars.py"
+          ],
+          "importsFiles": [
+            "src/plain_sight/__init__.py",
+            "src/plain_sight/cli.py",
+            "src/plain_sight/engine.py",
+            "src/plain_sight/server.py",
+            "src/plain_sight/sidecars.py"
+          ],
+          "path": "tests/test_wave_g36_plain_sight.py",
+          "pytestStyle": true
         },
         {
           "exports": [
@@ -2267,7 +2405,7 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 7
+          "files": 8
         }
       ],
       "readers": [],
@@ -2339,7 +2477,7 @@
       "tests": [
         {
           "config": "pyproject.toml",
-          "files": 7,
+          "files": 8,
           "job": "test",
           "junit": true,
           "runner": "pytest",
@@ -2749,8 +2887,8 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "a91f34663fb73b1a173d8fb13e91f84502a44da7",
-    "tracked": 59
+    "commit": "dbe7fbb65f578dbf05aa6f8189005d15af3ac8f9",
+    "tracked": 60
   },
   "landings": [
     {
@@ -3100,6 +3238,6 @@
   "packagesPublished": [],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 7,
+  "testFiles": 8,
   "unassigned": []
 }

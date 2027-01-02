@@ -1,14 +1,14 @@
 # plain-sight: how it works
 
-Mapped at 2027-01-02 from commit a91f346 by Atlas 1.28.0.
+Mapped at 2027-01-02 from commit dbe7fbb by Atlas 1.28.0.
 
 ## What this is
 
-6 parts, mostly Python (15 files), Astro (3), TypeScript (3), CSS (2), JavaScript (1) and shell (1). Work enters through 5 doors; the busiest is CI, which reaches 4 parts. It deploys a site to GitHub Pages. People run plain-sight and plain-sight-mcp.
+6 parts, mostly Python (16 files), Astro (3), TypeScript (3), CSS (2), JavaScript (1) and shell (1). Work enters through 5 doors; the busiest is CI, which reaches 4 parts. It deploys a site to GitHub Pages. People run plain-sight and plain-sight-mcp.
 
-## What changed since 2027-01-02 (9b7ee88)
+## What changed since 2027-01-02 (a91f346)
 
-Nothing structural changed since 2027-01-02; 1 file added and 2 changed content.
+Nothing structural changed since 2027-01-02; 1 file added and 4 changed content.
 
 ## What comes in
 
@@ -45,9 +45,7 @@ CI writes nothing this map can see.
 
 ## What tends to change together
 
-- **src/plain_sight/cli.py** and **src/plain_sight/engine.py** changed together in 4 of 8 commits, inside the src part.
-
-Confidence is low: fewer than 25 source files reach 10 revisions in the window.
+No two source files changed together often enough to name.
 
 Window: 180 days; a pair counts from 3 shared commits, since 0 source files reach 10 revisions; the floor rises to 10 when 25 do.
 

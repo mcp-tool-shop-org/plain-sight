@@ -17,7 +17,7 @@ import dataclasses
 import json
 import os
 import tempfile
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 # Extensions treated as images when expanding directories.
@@ -108,7 +108,7 @@ def write_batch_manifest(path: str | Path, payload: dict) -> None:
     the captions are; the provenance record is not.
     """
     body = dict(payload)
-    body.setdefault("created_at", datetime.now(timezone.utc).isoformat())
+    body.setdefault("created_at", datetime.now(UTC).isoformat())
     write_sidecar_atomic(path, json.dumps(body, indent=2, default=str) + "\n")
 
 

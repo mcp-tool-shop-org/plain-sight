@@ -115,13 +115,13 @@
         "path": ".github/dependabot.yml"
       },
       {
-        "commits": 12,
-        "lines": 355,
+        "commits": 13,
+        "lines": 487,
         "path": ".github/workflows/ci.yml"
       },
       {
-        "commits": 2,
-        "lines": 75,
+        "commits": 3,
+        "lines": 92,
         "path": ".github/workflows/pages.yml"
       },
       {
@@ -205,8 +205,8 @@
         "path": "SHIP_GATE.md"
       },
       {
-        "commits": 6,
-        "lines": 197,
+        "commits": 7,
+        "lines": 231,
         "path": "atlas/README.md"
       },
       {
@@ -215,23 +215,23 @@
         "path": "atlas/boundaries.yaml"
       },
       {
-        "commits": 6,
-        "lines": 588,
+        "commits": 7,
+        "lines": 711,
         "path": "atlas/page.json"
       },
       {
-        "commits": 6,
-        "lines": 635,
+        "commits": 7,
+        "lines": 780,
         "path": "atlas/statistics.json"
       },
       {
-        "commits": 6,
-        "lines": 3447,
+        "commits": 7,
+        "lines": 4617,
         "path": "atlas/structure.json"
       },
       {
-        "commits": 2,
-        "lines": 36,
+        "commits": 3,
+        "lines": 49,
         "path": "codecov.yml"
       },
       {
@@ -250,24 +250,34 @@
         "path": "pyproject.toml"
       },
       {
-        "commits": 2,
-        "lines": 42,
+        "commits": 3,
+        "lines": 49,
         "path": "site/astro.config.mjs"
       },
       {
-        "commits": 6,
-        "lines": 17259,
+        "commits": 7,
+        "lines": 18313,
         "path": "site/package-lock.json"
       },
       {
-        "commits": 3,
-        "lines": 34,
+        "commits": 4,
+        "lines": 40,
         "path": "site/package.json"
       },
       {
         "commits": 2,
         "lines": 0,
         "path": "site/src/assets/logo.png"
+      },
+      {
+        "commits": 1,
+        "lines": 17,
+        "path": "site/src/components/MarkdownContent.astro"
+      },
+      {
+        "commits": 1,
+        "lines": 32,
+        "path": "site/src/components/Search.astro"
       },
       {
         "commits": 1,
@@ -306,12 +316,17 @@
       },
       {
         "commits": 1,
-        "lines": 33,
-        "path": "site/src/pages/index.astro"
+        "lines": 3,
+        "path": "site/src/env.d.ts"
       },
       {
         "commits": 2,
-        "lines": 99,
+        "lines": 36,
+        "path": "site/src/pages/index.astro"
+      },
+      {
+        "commits": 3,
+        "lines": 103,
         "path": "site/src/site-config.ts"
       },
       {
@@ -320,8 +335,8 @@
         "path": "site/src/styles/global.css"
       },
       {
-        "commits": 2,
-        "lines": 12,
+        "commits": 3,
+        "lines": 14,
         "path": "site/src/styles/starlight-custom.css"
       },
       {
@@ -350,23 +365,23 @@
         "path": "src/plain_sight/assets/selftest/knight.png"
       },
       {
-        "commits": 9,
-        "lines": 531,
+        "commits": 10,
+        "lines": 731,
         "path": "src/plain_sight/cli.py"
       },
       {
-        "commits": 7,
-        "lines": 649,
+        "commits": 8,
+        "lines": 754,
         "path": "src/plain_sight/engine.py"
       },
       {
-        "commits": 9,
-        "lines": 767,
+        "commits": 10,
+        "lines": 1009,
         "path": "src/plain_sight/server.py"
       },
       {
-        "commits": 5,
-        "lines": 173,
+        "commits": 6,
+        "lines": 299,
         "path": "src/plain_sight/sidecars.py"
       },
       {
@@ -375,8 +390,8 @@
         "path": "tests/conftest.py"
       },
       {
-        "commits": 1,
-        "lines": 158,
+        "commits": 2,
+        "lines": 159,
         "path": "tests/test_batch_boundaries.py"
       },
       {
@@ -396,6 +411,11 @@
       },
       {
         "commits": 1,
+        "lines": 315,
+        "path": "tests/test_wave_g7_plain_sight.py"
+      },
+      {
+        "commits": 1,
         "lines": 3459,
         "path": "uv.lock"
       },
@@ -410,9 +430,9 @@
     "level": "low",
     "reason": "fewer than 25 source files reach 10 revisions in the window"
   },
-  "generatedAt": "2027-01-02T05:21:06.162Z",
+  "generatedAt": "2027-01-02T07:07:32.209Z",
   "generatedFrom": {
-    "commit": "9b7ee886f2b7befcb51e4ef456033caa760d8703"
+    "commit": "a91f34663fb73b1a173d8fb13e91f84502a44da7"
   },
   "packageImports": {
     "filesWithLeftOutImports": 0,
@@ -432,7 +452,7 @@
     }
   ],
   "parameters": {
-    "appliedChangesetLimit": 15.75,
+    "appliedChangesetLimit": 16,
     "changeset": 50,
     "changesetFraction": 0.25,
     "cohesionDrop": 0.2,
@@ -441,8 +461,8 @@
     "floor": "fallen",
     "floorHeld": false,
     "floorTrigger": "revision-depth",
-    "headDate": "2026-12-30T00:15:54-05:00",
-    "inScopeFiles": 63,
+    "headDate": "2027-01-02T00:27:21-05:00",
+    "inScopeFiles": 64,
     "pinnedStart": null,
     "priorFloor": "fallen",
     "qualifyingCommits": 39,
@@ -450,7 +470,7 @@
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-07-03T05:15:54.000Z",
+    "since": "2026-07-06T05:27:21.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",

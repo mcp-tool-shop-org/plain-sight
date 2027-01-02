@@ -1,21 +1,14 @@
 # plain-sight: how it works
 
-Mapped at 2027-01-02 from commit 9b7ee88 by Atlas 1.28.0.
+Mapped at 2027-01-02 from commit a91f346 by Atlas 1.28.0.
 
 ## What this is
 
-6 parts, mostly Python (14 files), Astro (3), TypeScript (3), CSS (2), JavaScript (1) and shell (1). Work enters through 5 doors; the busiest is CI, which reaches 4 parts. It deploys a site to GitHub Pages. People run plain-sight and plain-sight-mcp.
+6 parts, mostly Python (15 files), Astro (3), TypeScript (3), CSS (2), JavaScript (1) and shell (1). Work enters through 5 doors; the busiest is CI, which reaches 4 parts. It deploys a site to GitHub Pages. People run plain-sight and plain-sight-mcp.
 
-## What changed since 2026-12-08 (134dee7)
+## What changed since 2027-01-02 (9b7ee88)
 
-- CI's push trigger now also names `site/**` and no longer names `site/astro.config.mjs`, `site/package-lock.json` and `site/package.json`.
-- CI now also runs site/astro.config.mjs and site/src/.
-- CI now also checks src/plain_sight/.
-- .github/workflows/ci.yml is now read by .github/workflows/ci.yml and tests/test_wave_g7_plain_sight.py.
-- .github/workflows/pages.yml is now read by .github/workflows/ci.yml and tests/test_wave_g7_plain_sight.py.
-- codecov.yml is now read by tests/test_wave_g7_plain_sight.py.
-- And 8 more new writers and readers of places.
-- 5 files added and 17 changed content, across 5 parts.
+Nothing structural changed since 2027-01-02; 1 file added and 2 changed content.
 
 ## What comes in
 

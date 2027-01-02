@@ -211,7 +211,7 @@
           "path": "codecov.yml"
         },
         {
-          "hash": "f5b80e67885048576cca37d2f8c064fe68fd5f68c1a12aa034e77ccede0897c2",
+          "hash": "9eecd3ea48d02e8d73906976e6d51197b4601fccc6c34d6d325e1270c420a471",
           "path": "pyproject.toml"
         },
         {
@@ -1014,149 +1014,149 @@
           "failurePaths": [
             {
               "kind": "except",
-              "line": 100
+              "line": 101
             },
             {
               "kind": "except",
-              "line": 109
+              "line": 110
             },
             {
               "in": "_load",
               "kind": "except",
-              "line": 210
+              "line": 211
             },
             {
               "in": "_load",
               "kind": "except",
-              "line": 215
-            },
-            {
-              "in": "_load",
-              "kind": "raise",
               "line": 216
             },
             {
               "in": "_load",
+              "kind": "raise",
+              "line": 217
+            },
+            {
+              "in": "_load",
               "kind": "except",
-              "line": 222
+              "line": 223
             },
             {
               "in": "_load",
               "kind": "raise",
-              "line": 238
+              "line": 239
             },
             {
               "in": "_validate_detail",
               "kind": "raise",
-              "line": 255
+              "line": 256
             },
             {
               "in": "_validate_max_new_tokens",
               "kind": "raise",
-              "line": 266
+              "line": 267
             },
             {
               "in": "_validate_max_new_tokens",
               "kind": "raise",
-              "line": 268
+              "line": 269
             },
             {
               "in": "_validate_image_path",
               "kind": "raise",
-              "line": 277
+              "line": 278
             },
             {
               "in": "_validate_image_path",
               "kind": "except",
-              "line": 282
-            },
-            {
-              "in": "_validate_image_path",
-              "kind": "raise",
               "line": 283
             },
             {
               "in": "_validate_image_path",
               "kind": "raise",
-              "line": 285
+              "line": 284
             },
             {
               "in": "_validate_image_path",
               "kind": "raise",
-              "line": 287
+              "line": 286
+            },
+            {
+              "in": "_validate_image_path",
+              "kind": "raise",
+              "line": 288
             },
             {
               "in": "_open_image",
               "kind": "except",
-              "line": 296
+              "line": 299
             },
             {
               "in": "_open_image",
               "kind": "raise",
-              "line": 297
+              "line": 300
             },
             {
               "in": "_open_image",
               "kind": "except",
-              "line": 298
+              "line": 301
             },
             {
               "in": "_open_image",
               "kind": "raise",
-              "line": 306
+              "line": 309
             },
             {
               "in": "_clear_cuda_cache",
               "kind": "except",
-              "line": 350
+              "line": 353
             },
             {
               "in": "_generate_group_isolated",
               "kind": "except",
-              "line": 367
+              "line": 370
             },
             {
               "in": "_generate_group_isolated",
               "kind": "raise",
-              "line": 369
+              "line": 372
             },
             {
               "in": "_generate_group_isolated",
               "kind": "except",
-              "line": 384
+              "line": 387
             },
             {
               "in": "captions",
               "kind": "except",
-              "line": 396
-            },
-            {
-              "in": "captions",
-              "kind": "raise",
-              "line": 397
-            },
-            {
-              "in": "captions",
-              "kind": "raise",
               "line": 399
             },
             {
+              "in": "captions",
+              "kind": "raise",
+              "line": 400
+            },
+            {
+              "in": "captions",
+              "kind": "raise",
+              "line": 402
+            },
+            {
               "in": "_caption_groups",
               "kind": "except",
-              "line": 411
+              "line": 414
             },
             {
               "in": "_caption_groups",
               "kind": "raise",
-              "line": 413
+              "line": 416
             },
             {
               "in": "decode",
               "kind": "except",
-              "line": 423
+              "line": 426
             }
           ],
-          "hash": "1b730e44294e7034732df3de5e0dfb5977cf2964e2939330002b78841c72cbba",
+          "hash": "909aa2fef6f6c09f8f46a15b253da7d39a18de3b9604f8d1bcb56ce512f847f8",
           "importsFiles": [
             "src/plain_sight/__init__.py"
           ],
@@ -1830,7 +1830,7 @@
       "testRunners": [
         "pytest"
       ],
-      "testedBy": 6,
+      "testedBy": 7,
       "unresolvedSites": 0
     },
     {
@@ -1936,6 +1936,19 @@
             "src/plain_sight/sidecars.py"
           ],
           "path": "tests/test_fuzz_corpus.py",
+          "pytestStyle": true,
+          "testFramework": "pytest"
+        },
+        {
+          "exports": [
+            "test_open_image_accepts_image_within_pixel_limit",
+            "test_open_image_rejects_decompression_bomb_warning_band"
+          ],
+          "hash": "bea9aaea285e3e5667e865da7bb9a569b495f486cd22fddb6bc2e0d2a3173ada",
+          "importsFiles": [
+            "src/plain_sight/engine.py"
+          ],
+          "path": "tests/test_gg10_plain_sight.py",
           "pytestStyle": true,
           "testFramework": "pytest"
         },
@@ -2254,7 +2267,7 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 6
+          "files": 7
         }
       ],
       "readers": [],
@@ -2326,7 +2339,7 @@
       "tests": [
         {
           "config": "pyproject.toml",
-          "files": 6,
+          "files": 7,
           "job": "test",
           "junit": true,
           "runner": "pytest",
@@ -2370,7 +2383,7 @@
         {
           "job": "audit",
           "manifest": "pyproject.toml",
-          "requires": ">=3.10",
+          "requires": ">=3.11",
           "rule": "D1-python",
           "step": "Sync frozen dependencies",
           "tool": "uv sync",
@@ -2379,7 +2392,7 @@
         {
           "job": "test",
           "manifest": "pyproject.toml",
-          "requires": ">=3.10",
+          "requires": ">=3.11",
           "rule": "D1-python",
           "step": "Install locked dependencies",
           "tool": "uv sync",
@@ -2736,8 +2749,8 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "9b7ee886f2b7befcb51e4ef456033caa760d8703",
-    "tracked": 58
+    "commit": "a91f34663fb73b1a173d8fb13e91f84502a44da7",
+    "tracked": 59
   },
   "landings": [
     {
@@ -3087,6 +3100,6 @@
   "packagesPublished": [],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 6,
+  "testFiles": 7,
   "unassigned": []
 }

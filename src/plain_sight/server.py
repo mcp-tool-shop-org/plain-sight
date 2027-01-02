@@ -370,6 +370,8 @@ def describe_batch(
             text = compose_caption(prefix, caption, suffix)
             entry: dict = {"path": path}
             if sidecar is not None:
+                if not text.strip():
+                    raise ValueError("Model produced an empty caption; refusing to write 0-byte sidecar")
                 write_sidecar_atomic(sidecar, text)
                 entry["sidecar"] = str(sidecar)
                 entry["chars"] = len(text)

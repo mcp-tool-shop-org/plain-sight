@@ -217,9 +217,10 @@ def _execute_batch_plan(
             try:
                 if isinstance(caption, Exception):
                     raise caption
-                write_sidecar_atomic(
-                    sidecar, compose_caption(args.prefix, caption, args.suffix)
-                )
+                text = compose_caption(args.prefix, caption, args.suffix)
+                if not text.strip():
+                    raise ValueError("Model produced an empty caption; refusing to write 0-byte sidecar")
+                write_sidecar_atomic(sidecar, text)
                 written += 1
                 print(f"[{i}/{total}] wrote {sidecar.name}", file=sys.stderr)
                 image_entries.append({

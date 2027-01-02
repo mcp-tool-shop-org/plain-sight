@@ -1,6 +1,6 @@
-import type { SiteConfig } from '@mcptoolshop/site-theme';
+import type { DefaultSiteConfig } from '@mcptoolshop/site-theme';
 
-export const config: SiteConfig = {
+export const config: DefaultSiteConfig = {
   title: 'plain-sight',
   description:
     'An AI says what it sees — local Florence-2 image describer: MCP server + CLI for prose descriptions, OCR, and LoRA-dataset caption sidecars.',

@@ -13,6 +13,7 @@ These functions define the caption-file conventions plain-sight guarantees:
 Kept free of torch/PIL imports so the contract is testable without a model.
 """
 
+import dataclasses
 import json
 import os
 import tempfile
@@ -126,6 +127,131 @@ def find_sidecar_collisions(
         sidecar = sidecar_path_for(image, out_dir)
         groups.setdefault(sidecar, []).append(image)
     return {path: claimants for path, claimants in groups.items() if len(claimants) > 1}
+
+
+@dataclasses.dataclass(frozen=True)
+class BatchItem:
+    """One planned batch entry with precomputed sidecar path and skip decision."""
+
+    image: Path
+    sidecar: Path | None
+    skip_existing: bool
+
+
+@dataclasses.dataclass(frozen=True)
+class BatchPlan:
+    """Single-pass batch plan: collisions, skip flags, and pending list without repeat scans."""
+
+    items: tuple[BatchItem, ...]
+    pending: tuple[Path, ...]
+    collisions: dict[Path, list[Path]]
+    would_write: int
+    would_skip: int
+
+
+def plan_batch(
+    images: list[str | Path],
+    out_dir: str | Path | None = None,
+    *,
+    write_sidecars: bool = True,
+    overwrite: bool = False,
+) -> BatchPlan:
+    """Plan a batch in a single pass over ``images``.
+
+    Computes each sidecar path once, checks for sidecar collisions once (when
+    ``write_sidecars`` is True), and stats each sidecar at most once (only when
+    ``write_sidecars`` is True and ``overwrite`` is False).
+    """
+    resolved_pairs: list[tuple[Path, Path | None]] = []
+    groups: dict[Path, list[Path]] = {}
+    for raw in images:
+        image = Path(raw)
+        sidecar = sidecar_path_for(image, out_dir) if write_sidecars else None
+        resolved_pairs.append((image, sidecar))
+        if sidecar is not None:
+            groups.setdefault(sidecar, []).append(image)
+
+    collisions = {path: claimants for path, claimants in groups.items() if len(claimants) > 1}
+    if collisions:
+        items = tuple(BatchItem(image=img, sidecar=sc, skip_existing=False) for img, sc in resolved_pairs)
+        return BatchPlan(
+            items=items,
+            pending=(),
+            collisions=collisions,
+            would_write=0,
+            would_skip=0,
+        )
+
+    items_list: list[BatchItem] = []
+    pending_list: list[Path] = []
+    would_write = 0
+    would_skip = 0
+    for image, sidecar in resolved_pairs:
+        skip = bool(sidecar is not None and not overwrite and sidecar_is_complete(sidecar))
+        items_list.append(BatchItem(image=image, sidecar=sidecar, skip_existing=skip))
+        if skip:
+            would_skip += 1
+        else:
+            would_write += 1
+            pending_list.append(image)
+
+    return BatchPlan(
+        items=tuple(items_list),
+        pending=tuple(pending_list),
+        collisions={},
+        would_write=would_write,
+        would_skip=would_skip,
+    )
+
+
+def manifest_collides_with_plan(
+    manifest_path: str | Path,
+    plan: BatchPlan,
+) -> Path | None:
+    """Check whether ``manifest_path`` collides with any precomputed sidecar in ``plan``."""
+    if "\x00" in str(manifest_path):
+        raise ValueError("Manifest path must not contain NUL bytes")
+    target = Path(manifest_path).resolve()
+    for item in plan.items:
+        if item.sidecar is not None and item.sidecar.resolve() == target:
+            return item.sidecar.resolve()
+    return None
+
+
+def build_batch_manifest_payload(
+    info: dict,
+    *,
+    detail: str,
+    max_new_tokens: int,
+    prefix: str,
+    suffix: str,
+    total: int,
+    written: int,
+    skipped_existing: int,
+    failed: int,
+    images: list[dict],
+) -> dict:
+    """Build the canonical batch provenance manifest shared by CLI and MCP surfaces."""
+    return {
+        "plain_sight_version": info["plain_sight_version"],
+        "torch_version": info["torch_version"],
+        "transformers_version": info["transformers_version"],
+        "model_id": info["model_id"],
+        "revision_requested": info["revision_requested"],
+        "revision_resolved": info["revision_resolved"],
+        "device": info["device"],
+        "dtype": info["dtype"],
+        "num_beams": info["num_beams"],
+        "detail": detail,
+        "max_new_tokens": max_new_tokens,
+        "prefix": prefix,
+        "suffix": suffix,
+        "total": total,
+        "written": written,
+        "skipped_existing": skipped_existing,
+        "failed": failed,
+        "images": images,
+    }
 
 
 def iter_image_files(paths: list[str | Path]) -> list[Path]:

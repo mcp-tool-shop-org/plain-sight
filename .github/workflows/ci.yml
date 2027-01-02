@@ -11,17 +11,14 @@ on:
       - "uv.lock"
       - ".github/workflows/**"
       - "atlas/**"
-      - "site/package.json"
-      - "site/package-lock.json"
-      - "site/astro.config.mjs"
+      - "site/**"
       # Codecov reads its status and comment settings from this file.
       - "codecov.yml"
   pull_request:
     branches: [main]
   workflow_dispatch:
 
-permissions:
-  contents: read
+permissions: {}
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
@@ -31,6 +28,8 @@ jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
     env:
       # 'true' on a pull request or a push to the default branch, the runs
       # whose coverage and test results go to Codecov.
@@ -59,10 +58,6 @@ jobs:
       # dogfood suite (real model + GPU) runs locally only.
       - name: Install locked dependencies
         run: uv sync --frozen --all-extras --dev
-
-      - name: Dependency scan (advisory)
-        continue-on-error: true
-        run: uv run --frozen pip-audit -s osv
 
       - name: Lint with ruff
         run: uv run --frozen ruff check src/ tests/ fuzz/
@@ -93,7 +88,18 @@ jobs:
 
       - name: Run edge-case tests
         id: tests
-        run: uv run --frozen pytest -W error -m "not dogfood" -v ${{ env.COVERAGE_LEG == 'true' && '--cov=plain_sight --cov-report=term --cov-report=xml' || '' }} --junitxml=junit.xml
+        run: uv run --frozen pytest -W error -m "not dogfood" -v ${{ env.COVERAGE_LEG == 'true' && '--cov=plain_sight --cov-report=term --cov-report=xml --cov-fail-under=85' || '' }} --junitxml=junit.xml
+
+      - name: Build sdist + wheel and smoke-test package
+        run: |
+          set -euo pipefail
+          rm -rf dist
+          uv build
+          ls -la dist/
+          test "$(ls dist/*.whl | wc -l)" -eq 1
+          test "$(ls dist/*.tar.gz | wc -l)" -eq 1
+          uv run --frozen plain-sight --version
+          uv run --frozen plain-sight status > /dev/null
 
       # The codecov job below uploads what these two steps save; this job
       # never holds an OIDC token. Coverage is saved when the tests passed,
@@ -182,3 +188,109 @@ jobs:
           report_type: test_results
           disable_search: true
           files: ./junit.xml
+
+  audit:
+    name: Dependency audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+          enable-cache: true
+
+      - name: Sync frozen dependencies
+        run: uv sync --frozen --all-extras --dev
+
+      - name: pip-audit (locked dependencies against OSV)
+        run: |
+          uv export -q --frozen --all-extras --no-emit-project -o /tmp/locked-requirements.txt
+          # CVE-2026-137940 (GHSA-rr9w-vmjp-9cg9): unfixed in latest pillow==13.0.0; affects
+          # PIL.ImageMath INT32_MIN / -1 only (plain-sight never imports or uses ImageMath,
+          # enforced by test_pillow_imagemath_unreachable_for_cve_2026_137940).
+          # Remove this ignore once pillow > 13.0.0 ships a patched release.
+          uv run --frozen pip-audit --strict -s osv --disable-pip \
+            --ignore-vuln CVE-2026-137940 \
+            -r /tmp/locked-requirements.txt --progress-spinner off
+
+  site-changes:
+    name: Detect site changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      changed: ${{ steps.filter.outputs.changed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check if site or site workflows changed
+        id: filter
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BEFORE_SHA: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "$EVENT_NAME" = "pull_request" ] && [ -n "$BASE_SHA" ]; then
+            DIFF_SPEC="${BASE_SHA}...${HEAD_SHA}"
+          elif [ -n "$BEFORE_SHA" ] && [ "$BEFORE_SHA" != "0000000000000000000000000000000000000000" ]; then
+            DIFF_SPEC="${BEFORE_SHA}..${HEAD_SHA}"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if git diff --name-only "$DIFF_SPEC" -- site/ .github/workflows/ci.yml .github/workflows/pages.yml | grep -q .; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  site-check:
+    name: Validate docs site
+    needs: site-changes
+    if: needs.site-changes.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+
+      - name: Install site dependencies
+        working-directory: site
+        run: npm ci
+
+      - name: Audit site dependencies
+        working-directory: site
+        run: npm audit --audit-level=moderate
+
+      - name: Type-check site
+        working-directory: site
+        run: npm run check
+
+      - name: Build site
+        working-directory: site
+        run: npm run build

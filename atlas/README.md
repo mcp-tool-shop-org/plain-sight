@@ -1,25 +1,25 @@
 # plain-sight: how it works
 
-Mapped at 2026-12-08 from commit 134dee7 by Atlas 1.28.0.
+Mapped at 2027-01-02 from commit 9b7ee88 by Atlas 1.28.0.
 
 ## What this is
 
-6 parts, mostly Python (12 files), CSS (2), TypeScript (2), Astro (1), JavaScript (1) and shell (1). Work enters through 5 doors; the busiest is CI, which reaches 3 parts. It deploys a site to GitHub Pages. People run plain-sight and plain-sight-mcp.
+6 parts, mostly Python (14 files), Astro (3), TypeScript (3), CSS (2), JavaScript (1) and shell (1). Work enters through 5 doors; the busiest is CI, which reaches 4 parts. It deploys a site to GitHub Pages. People run plain-sight and plain-sight-mcp.
 
-## What changed since 2026-12-05 (5461db4)
+## What changed since 2026-12-08 (134dee7)
 
-- fuzz now imports src.
-- tests now imports fuzz.
-- CI's pull request trigger now also names `main` and no longer names `.github/workflows/**`, `atlas/**`, `codecov.yml`, `pyproject.toml`, `site/astro.config.mjs`, `site/package-lock.json`, `site/package.json`, `src/**` and `tests/**`.
-- CI's push trigger now also names `fuzz/**`, `main` and `uv.lock`.
-- CI now also checks fuzz/ and src/.
-- And 1 more change to a door.
-- fuzz is a new part, drawn from `fuzz/**`.
-- 7 files added and 11 changed content, across 5 parts.
+- CI's push trigger now also names `site/**` and no longer names `site/astro.config.mjs`, `site/package-lock.json` and `site/package.json`.
+- CI now also runs site/astro.config.mjs and site/src/.
+- CI now also checks src/plain_sight/.
+- .github/workflows/ci.yml is now read by .github/workflows/ci.yml and tests/test_wave_g7_plain_sight.py.
+- .github/workflows/pages.yml is now read by .github/workflows/ci.yml and tests/test_wave_g7_plain_sight.py.
+- codecov.yml is now read by tests/test_wave_g7_plain_sight.py.
+- And 8 more new writers and readers of places.
+- 5 files added and 17 changed content, across 5 parts.
 
 ## What comes in
 
-1. **CI.** On a pull request to main; on a push to main touching 11 paths; or by hand. Runs src/plain_sight/engine.py, src/plain_sight/server.py and tests/; checks fuzz/ and src/.
+1. **CI.** On a pull request to main; on a push to main touching 9 paths; or by hand. Runs src/plain_sight/engine.py, src/plain_sight/server.py, tests/ and 4 more; checks fuzz/ and src/.
 2. **Deploy site to GitHub Pages.** On a push to main touching 2 paths; or by hand. Runs site/astro.config.mjs and site/src/.
 3. **OpenSSF Scorecard.** On a `branch_protection_rule` event; on a schedule (`41 12 * * 5`), Friday at 12:41 UTC; or by hand. Runs no file this map can see.
 4. **plain-sight** (a command people run). Runs src/plain_sight/cli.py.
@@ -27,7 +27,7 @@ Mapped at 2026-12-08 from commit 134dee7 by Atlas 1.28.0.
 
 ## What happens through CI
 
-1. The workflow runs src/plain_sight/engine.py and src/plain_sight/server.py in src and tests/ in tests; it checks fuzz/ in fuzz and src/ in src.
+1. The workflow runs site/astro.config.mjs and site/src/ in the site, src/plain_sight/engine.py and src/plain_sight/server.py in src, and tests/ in tests; it checks fuzz/ in fuzz and src/ in src.
 2. It uploads coverage to Codecov.
 
 ## Who reads the results
@@ -47,11 +47,14 @@ CI writes nothing this map can see.
 ## What breaks what
 
 - **src** is imported by 1 part (fuzz), and by 1 more only from tests; it sits on the path of 3 doors.
+- **the site** is imported by no other part and sits on the path of 2 doors.
 - **fuzz** is imported only from tests, by 1 part (tests), and sits on the path of 1 door.
 
 ## What tends to change together
 
-No two source files changed together often enough to name.
+- **src/plain_sight/cli.py** and **src/plain_sight/engine.py** changed together in 4 of 8 commits, inside the src part.
+
+Confidence is low: fewer than 25 source files reach 10 revisions in the window.
 
 Window: 180 days; a pair counts from 3 shared commits, since 0 source files reach 10 revisions; the floor rises to 10 when 25 do.
 
@@ -86,7 +89,8 @@ Read those in order to follow one pull request end to end.
 ## What this map cannot see
 
 - 1 write and 4 reads use paths built at run time and are not named here.
-- 2 writes and 2 reads go to a path their caller passes, not to this repository.
+- 2 reads go to a path their caller passes, not to this repository.
+- 1 write goes to the directory the command is run in or a path its caller passes, not to this repository.
 - Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window.
 
 Regenerate with `npx --yes @dogfood-lab/atlas map`.

@@ -31,6 +31,7 @@ import logging
 import os
 import sys
 import threading
+import warnings
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -291,8 +292,10 @@ class Florence2Engine:
     def _open_image(path: Path) -> Image.Image:
         """Open a validated path as RGB, with actionable errors."""
         try:
-            with Image.open(path) as img:
-                return img.convert("RGB")
+            with warnings.catch_warnings():
+                warnings.simplefilter("error", Image.DecompressionBombWarning)
+                with Image.open(path) as img:
+                    return img.convert("RGB")
         except (Image.DecompressionBombError, Image.DecompressionBombWarning):
             raise ValueError(f"Image too large (possible decompression bomb): {path}") from None
         except (

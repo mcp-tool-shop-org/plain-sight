@@ -18,6 +18,14 @@
       "partLabel": "src"
     },
     {
+      "doors": 2,
+      "importedBy": [],
+      "importedByTests": [],
+      "kind": "part",
+      "name": "site",
+      "partLabel": "the site"
+    },
+    {
       "doors": 1,
       "importedBy": [],
       "importedByTests": [
@@ -30,9 +38,9 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 7,
+      "added": 5,
       "assigned": 0,
-      "changed": 11,
+      "changed": 17,
       "moved": 0,
       "parts": 5,
       "removed": 0,
@@ -40,76 +48,97 @@
     },
     "items": [
       {
-        "kind": "import-added",
-        "sentence": "fuzz now imports src.",
-        "subjects": [
-          "fuzz",
-          "src"
-        ]
-      },
-      {
-        "kind": "import-added",
-        "sentence": "tests now imports fuzz.",
-        "subjects": [
-          "tests",
-          "fuzz"
-        ]
-      },
-      {
         "kind": "door",
-        "sentence": "CI's pull request trigger now also names `main` and no longer names `.github/workflows/**`, `atlas/**`, `codecov.yml`, `pyproject.toml`, `site/astro.config.mjs`, `site/package-lock.json`, `site/package.json`, `src/**` and `tests/**`.",
+        "sentence": "CI's push trigger now also names `site/**` and no longer names `site/astro.config.mjs`, `site/package-lock.json` and `site/package.json`.",
         "subjects": [
           ".github/workflows/ci.yml"
         ]
       },
       {
         "kind": "door",
-        "sentence": "CI's push trigger now also names `fuzz/**`, `main` and `uv.lock`.",
-        "subjects": [
-          ".github/workflows/ci.yml"
-        ]
-      },
-      {
-        "kind": "door",
-        "sentence": "CI now also checks fuzz/ and src/.",
+        "sentence": "CI now also runs site/astro.config.mjs and site/src/.",
         "subjects": [
           ".github/workflows/ci.yml",
-          "fuzz/",
-          "src/"
+          "site/astro.config.mjs",
+          "site/src/"
         ]
       },
       {
         "kind": "door",
-        "sentence": "And 1 more change to a door.",
+        "sentence": "CI now also checks src/plain_sight/.",
+        "subjects": [
+          ".github/workflows/ci.yml",
+          "src/plain_sight/"
+        ]
+      },
+      {
+        "kind": "landing",
+        "sentence": ".github/workflows/ci.yml is now read by .github/workflows/ci.yml and tests/test_wave_g7_plain_sight.py.",
+        "subjects": [
+          ".github/workflows/ci.yml",
+          ".github/workflows/ci.yml",
+          "tests/test_wave_g7_plain_sight.py"
+        ]
+      },
+      {
+        "kind": "landing",
+        "sentence": ".github/workflows/pages.yml is now read by .github/workflows/ci.yml and tests/test_wave_g7_plain_sight.py.",
+        "subjects": [
+          ".github/workflows/pages.yml",
+          ".github/workflows/ci.yml",
+          "tests/test_wave_g7_plain_sight.py"
+        ]
+      },
+      {
+        "kind": "landing",
+        "sentence": "codecov.yml is now read by tests/test_wave_g7_plain_sight.py.",
+        "subjects": [
+          "codecov.yml",
+          "tests/test_wave_g7_plain_sight.py"
+        ]
+      },
+      {
+        "kind": "landing",
+        "sentence": "And 8 more new writers and readers of places.",
         "subjects": []
       },
       {
-        "kind": "part",
-        "sentence": "fuzz is a new part, drawn from `fuzz/**`.",
-        "subjects": [
-          "fuzz"
-        ]
-      },
-      {
         "kind": "counts",
-        "sentence": "7 files added and 11 changed content, across 5 parts.",
+        "sentence": "5 files added and 17 changed content, across 5 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "5461db4265cc5e60258e6c17ad1265392f803de1",
-      "generatedAt": "2026-12-05T18:19:04.848Z"
+      "commit": "134dee7e24022d2b7f965a241dae86baa35c2f4f",
+      "generatedAt": "2026-12-08T11:38:17.971Z"
     },
     "unchanged": false
   },
-  "changesTogether": [],
+  "changesTogether": [
+    {
+      "a": "src/plain_sight/cli.py",
+      "b": "src/plain_sight/engine.py",
+      "either": 8,
+      "partLabels": [
+        "src",
+        "src"
+      ],
+      "parts": [
+        "src",
+        "src"
+      ],
+      "relation": "inside",
+      "shared": 4
+    }
+  ],
   "changesTogetherNote": [
+    "Confidence is low: fewer than 25 source files reach 10 revisions in the window.",
     "Window: 180 days; a pair counts from 3 shared commits, since 0 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "134dee7e24022d2b7f965a241dae86baa35c2f4f",
+  "commit": "9b7ee886f2b7befcb51e4ef456033caa760d8703",
   "defaultBranch": "main",
-  "derived": "6 parts, mostly Python (12 files), CSS (2), TypeScript (2), Astro (1), JavaScript (1) and shell (1). Work enters through 5 doors; the busiest is CI, which reaches 3 parts. It deploys a site to GitHub Pages. People run plain-sight and plain-sight-mcp.",
+  "derived": "6 parts, mostly Python (14 files), Astro (3), TypeScript (3), CSS (2), JavaScript (1) and shell (1). Work enters through 5 doors; the busiest is CI, which reaches 4 parts. It deploys a site to GitHub Pages. People run plain-sight and plain-sight-mcp.",
   "doors": [
     {
       "checks": [
@@ -130,6 +159,11 @@
           "files": 2
         },
         {
+          "boundary": "site",
+          "depth": 0,
+          "files": 8
+        },
+        {
           "boundary": "src",
           "depth": 0,
           "files": 6
@@ -137,23 +171,25 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 4
+          "files": 6
         }
       ],
       "runs": [
         "src/plain_sight/engine.py",
         "src/plain_sight/server.py",
-        "tests/"
+        "tests/",
+        "site/astro.config.mjs",
+        "site/src/"
       ],
-      "runsCount": 3,
-      "runsMore": 0,
+      "runsCount": 5,
+      "runsMore": 4,
       "sends": [
         "uploads coverage to Codecov"
       ],
       "stages": [],
       "triggers": [
         "on a pull request to main",
-        "on a push to main touching 11 paths",
+        "on a push to main touching 9 paths",
         "or by hand"
       ]
     },
@@ -170,7 +206,7 @@
         {
           "boundary": "site",
           "depth": 0,
-          "files": 5
+          "files": 8
         }
       ],
       "runs": [
@@ -276,10 +312,11 @@
   ],
   "engine": "1.28.0",
   "generated": [],
-  "generatedAt": "2026-12-08T11:38:17.971Z",
+  "generatedAt": "2027-01-02T05:21:06.162Z",
   "limits": [
     "1 write and 4 reads use paths built at run time and are not named here.",
-    "2 writes and 2 reads go to a path their caller passes, not to this repository.",
+    "2 reads go to a path their caller passes, not to this repository.",
+    "1 write goes to the directory the command is run in or a path its caller passes, not to this repository.",
     "Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window."
   ],
   "mainDoor": ".github/workflows/ci.yml",
@@ -303,9 +340,9 @@
   ],
   "summary": null,
   "summaryFrom": null,
-  "testFiles": 4,
+  "testFiles": 6,
   "testedBy": {
-    "src": 4
+    "src": 6
   },
   "testedCodeParts": 1,
   "unnamedWrites": 1,

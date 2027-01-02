@@ -29,12 +29,12 @@ from plain_sight.engine import (
     configure_logging,
 )
 from plain_sight.sidecars import (
+    BatchPlan,
+    build_batch_manifest_payload,
     compose_caption,
-    find_sidecar_collisions,
     iter_image_files,
-    manifest_collides_with_sidecars,
-    sidecar_is_complete,
-    sidecar_path_for,
+    manifest_collides_with_plan,
+    plan_batch,
     write_batch_manifest,
     write_sidecar_atomic,
 )
@@ -173,14 +173,76 @@ def _heartbeat(i: int, total: int, written: int, skipped: int, failed: int, elap
 
 
 def _plan_counts(images, out_dir, overwrite: bool) -> tuple[int, int]:
-    to_write = to_skip = 0
-    for image in images:
-        sidecar = sidecar_path_for(image, out_dir)
-        if sidecar_is_complete(sidecar) and not overwrite:
-            to_skip += 1
+    plan = plan_batch(images, out_dir, write_sidecars=True, overwrite=overwrite)
+    return plan.would_write, plan.would_skip
+
+
+def _report_collisions(collisions: dict) -> None:
+    n = len(collisions)
+    path_word = "sidecar path is" if n == 1 else "sidecar paths are"
+    _err(
+        "SIDECAR_COLLISION",
+        f"{n} {path_word} claimed by 2+ images",
+        "captioning would silently mislabel training data -- resolve the clash or pass --out-dir with unique stems",
+    )
+    for sidecar, claimants in collisions.items():
+        names = ", ".join(str(p) for p in claimants)
+        print(f"  {sidecar}  <-  {names}", file=sys.stderr)
+
+
+def _execute_batch_plan(
+    args: argparse.Namespace,
+    engine: Florence2Engine,
+    plan: BatchPlan,
+) -> tuple[int, int, int, list[dict]]:
+    total = len(plan.items)
+    written = skipped = failed = 0
+    image_entries: list[dict] = []
+    t0 = time.perf_counter()
+    last_beat_t = t0
+    last_beat_i = 0
+    captions = engine.captions(plan.pending, args.detail, args.max_new_tokens)
+
+    for i, item in enumerate(plan.items, 1):
+        sidecar = item.sidecar
+        if item.skip_existing:
+            skipped += 1
+            image_entries.append({
+                "image": str(item.image),
+                "sidecar": str(sidecar),
+                "status": "skipped_existing",
+            })
         else:
-            to_write += 1
-    return to_write, to_skip
+            caption = next(captions)
+            try:
+                if isinstance(caption, Exception):
+                    raise caption
+                write_sidecar_atomic(
+                    sidecar, compose_caption(args.prefix, caption, args.suffix)
+                )
+                written += 1
+                print(f"[{i}/{total}] wrote {sidecar.name}", file=sys.stderr)
+                image_entries.append({
+                    "image": str(item.image),
+                    "sidecar": str(sidecar),
+                    "status": "written",
+                })
+            except Exception as exc:
+                failed += 1
+                logger.debug("batch item failed", exc_info=exc)
+                print(f"[{i}/{total}] FAILED {item.image.name}: {exc}", file=sys.stderr)
+                image_entries.append({
+                    "image": str(item.image),
+                    "sidecar": str(sidecar),
+                    "status": "failed",
+                })
+        now = time.perf_counter()
+        if (i - last_beat_i) >= 25 or (now - last_beat_t) >= 30 or i == total:
+            _heartbeat(i, total, written, skipped, failed, now - t0, plan.would_write)
+            last_beat_t = now
+            last_beat_i = i
+
+    return written, skipped, failed, image_entries
 
 
 def _cmd_describe(args: argparse.Namespace, engine: Florence2Engine) -> int:
@@ -220,23 +282,14 @@ def _cmd_batch(args: argparse.Namespace, engine: Florence2Engine) -> int:
         return 1
 
     out_dir = Path(args.out_dir).resolve() if args.out_dir else None
-    collisions = find_sidecar_collisions(images, out_dir)
-    if collisions:
-        n = len(collisions)
-        path_word = "sidecar path is" if n == 1 else "sidecar paths are"
-        _err(
-            "SIDECAR_COLLISION",
-            f"{n} {path_word} claimed by 2+ images",
-            "captioning would silently mislabel training data -- resolve the clash or pass --out-dir with unique stems",
-        )
-        for sidecar, claimants in collisions.items():
-            names = ", ".join(str(p) for p in claimants)
-            print(f"  {sidecar}  <-  {names}", file=sys.stderr)
+    plan = plan_batch(images, out_dir, write_sidecars=True, overwrite=args.overwrite)
+    if plan.collisions:
+        _report_collisions(plan.collisions)
         return 1
 
     manifest_path = Path(args.manifest).resolve() if args.manifest else None
     if manifest_path is not None:
-        hit = manifest_collides_with_sidecars(manifest_path, images, out_dir)
+        hit = manifest_collides_with_plan(manifest_path, plan)
         if hit is not None:
             _err(
                 "MANIFEST_COLLISION",
@@ -244,8 +297,6 @@ def _cmd_batch(args: argparse.Namespace, engine: Florence2Engine) -> int:
                 "pick a .json path that is not a caption sidecar",
             )
             return 1
-
-    to_write, to_skip = _plan_counts(images, out_dir, args.overwrite)
 
     if args.dry_run:
         print(json.dumps({
@@ -256,9 +307,9 @@ def _cmd_batch(args: argparse.Namespace, engine: Florence2Engine) -> int:
             "suffix": args.suffix,
             "out_dir": str(out_dir) if out_dir else None,
             "detail": args.detail,
-            "total": len(images),
-            "would_write": to_write,
-            "would_skip": to_skip,
+            "total": len(plan.items),
+            "would_write": plan.would_write,
+            "would_skip": plan.would_skip,
             "collisions": 0,
         }, indent=2))
         return 0
@@ -266,80 +317,29 @@ def _cmd_batch(args: argparse.Namespace, engine: Florence2Engine) -> int:
     if out_dir is not None:
         out_dir.mkdir(parents=True, exist_ok=True)
 
-    if to_write:
-        _announce_load(engine, n_caption=to_write, n_skip=to_skip)
+    if plan.would_write:
+        _announce_load(engine, n_caption=plan.would_write, n_skip=plan.would_skip)
 
-    total = len(images)
-    written = skipped = failed = 0
-    image_entries: list[dict] = []
-    t0 = time.perf_counter()
-    last_beat_t = t0
-    last_beat_i = 0
-    pending = [image for image in images if args.overwrite
-               or not sidecar_is_complete(sidecar_path_for(image, out_dir))]
-    captions = engine.captions(pending, args.detail, args.max_new_tokens)
-    scheduled = set(pending)
-    for i, image in enumerate(images, 1):
-        sidecar = sidecar_path_for(image, out_dir)
-        if image not in scheduled:
-            skipped += 1
-            image_entries.append({
-                "image": str(image),
-                "sidecar": str(sidecar),
-                "status": "skipped_existing",
-            })
-        else:
-            caption = next(captions)
-            try:
-                if isinstance(caption, Exception):
-                    raise caption
-                write_sidecar_atomic(
-                    sidecar, compose_caption(args.prefix, caption, args.suffix)
-                )
-                written += 1
-                print(f"[{i}/{total}] wrote {sidecar.name}", file=sys.stderr)
-                image_entries.append({
-                    "image": str(image),
-                    "sidecar": str(sidecar),
-                    "status": "written",
-                })
-            except Exception as exc:
-                failed += 1
-                logger.debug("batch item failed", exc_info=exc)
-                print(f"[{i}/{total}] FAILED {image.name}: {exc}", file=sys.stderr)
-                image_entries.append({
-                    "image": str(image),
-                    "sidecar": str(sidecar),
-                    "status": "failed",
-                })
-        now = time.perf_counter()
-        if (i - last_beat_i) >= 25 or (now - last_beat_t) >= 30 or i == total:
-            _heartbeat(i, total, written, skipped, failed, now - t0, to_write)
-            last_beat_t = now
-            last_beat_i = i
+    total = len(plan.items)
+    written, skipped, failed, image_entries = _execute_batch_plan(args, engine, plan)
 
     if manifest_path is not None:
-        info = engine.status()
-        write_batch_manifest(manifest_path, {
-            "plain_sight_version": info["plain_sight_version"],
-            "torch_version": info["torch_version"],
-            "transformers_version": info["transformers_version"],
-            "model_id": info["model_id"],
-            "revision_requested": info["revision_requested"],
-            "revision_resolved": info["revision_resolved"],
-            "device": info["device"],
-            "dtype": info["dtype"],
-            "num_beams": info["num_beams"],
-            "detail": args.detail,
-            "max_new_tokens": args.max_new_tokens if args.max_new_tokens is not None else DEFAULT_MAX_NEW_TOKENS,
-            "prefix": args.prefix,
-            "suffix": args.suffix,
-            "total": total,
-            "written": written,
-            "skipped_existing": skipped,
-            "failed": failed,
-            "images": image_entries,
-        })
+        tokens = args.max_new_tokens if args.max_new_tokens is not None else DEFAULT_MAX_NEW_TOKENS
+        write_batch_manifest(
+            manifest_path,
+            build_batch_manifest_payload(
+                engine.status(),
+                detail=args.detail,
+                max_new_tokens=tokens,
+                prefix=args.prefix,
+                suffix=args.suffix,
+                total=total,
+                written=written,
+                skipped_existing=skipped,
+                failed=failed,
+                images=image_entries,
+            ),
+        )
 
     print(json.dumps({
         "total": total,

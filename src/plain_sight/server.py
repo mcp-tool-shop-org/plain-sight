@@ -37,11 +37,12 @@ from plain_sight.engine import (
     configure_logging,
 )
 from plain_sight.sidecars import (
+    IMAGE_EXTS,
+    BatchPlan,
+    build_batch_manifest_payload,
     compose_caption,
-    find_sidecar_collisions,
-    manifest_collides_with_sidecars,
-    sidecar_is_complete,
-    sidecar_path_for,
+    manifest_collides_with_plan,
+    plan_batch,
     write_batch_manifest,
     write_sidecar_atomic,
 )
@@ -96,26 +97,33 @@ _HONESTY_GUIDANCE = (
 # Error mapping — one place so every tool returns the same actionable shape
 # ---------------------------------------------------------------------------
 
-def _inside(path: str | Path) -> Path:
-    """MCP file access is limited to the operator-selected dataset root."""
+def _resolve_root() -> Path:
     root = Path(os.environ.get("PLAIN_SIGHT_ROOT") or os.getcwd()).resolve(strict=True)
-    if root == Path(root.anchor) or any(":" in part for part in Path(path).parts if part != Path(path).anchor):
+    if root == Path(root.anchor) or not root.is_dir():
         raise ValueError("Select a dataset directory and ordinary file names")
-    candidate = root / path
-    if not root.is_dir() or not candidate.is_relative_to(root) or ".." in candidate.parts:
+    return root
+
+
+def _inside(path: str | Path, *, root: Path | None = None) -> Path:
+    """MCP file access is limited to the operator-selected dataset root."""
+    base = root if root is not None else _resolve_root()
+    p = Path(path)
+    if any(":" in part for part in p.parts if part != p.anchor):
+        raise ValueError("Select a dataset directory and ordinary file names")
+    candidate = base / p
+    if not candidate.is_relative_to(base) or ".." in candidate.parts:
         raise ValueError("Path outside the configured dataset root")
     try:
         resolved = candidate.resolve()
     except RuntimeError as exc:
         raise ValueError("Cannot resolve dataset path") from exc
-    if not resolved.is_relative_to(root) or resolved != candidate:
+    if not resolved.is_relative_to(base) or resolved != candidate:
         raise ValueError("Use a direct path inside the configured dataset root")
     return resolved
 
 
-def _image(path: str) -> str:
-    from plain_sight.sidecars import IMAGE_EXTS
-    resolved = _inside(path)
+def _image(path: str, *, root: Path | None = None) -> str:
+    resolved = _inside(path, root=root)
     if resolved.suffix.lower() not in IMAGE_EXTS:
         raise ValueError("Expected an image file")
     return str(resolved)
@@ -214,6 +222,80 @@ def describe_image(
     }
 
 
+def _validate_batch_request(
+    image_paths: list[str],
+    *,
+    detail: str,
+    max_new_tokens: int | None,
+    write_sidecars: bool,
+    out_dir: str | None,
+    overwrite: bool,
+    manifest_path: str | None,
+) -> tuple[Path, Path | None, Path | None, BatchPlan]:
+    try:
+        engine._validate_detail(detail)
+        engine._validate_max_new_tokens(max_new_tokens)
+        root = _resolve_root()
+        out_dir_path: Path | None = None
+        if out_dir is not None:
+            if "\x00" in out_dir:
+                raise ValueError("Output directory must not contain NUL bytes")
+            out_dir_path = _inside(out_dir, root=root)
+        resolved: list[str] = []
+        for p in image_paths:
+            if not isinstance(p, str) or not p or "\x00" in p:
+                raise ValueError(f"Invalid image path: {p!r}")
+            resolved.append(_image(p, root=root))
+        plan = plan_batch(
+            resolved, out_dir_path, write_sidecars=write_sidecars, overwrite=overwrite
+        )
+    except (ValueError, OSError) as e:
+        raise _tool_error(e) from None
+
+    if plan.collisions:
+        n = len(plan.collisions)
+        lines = [
+            (
+                f"Sidecar collision: {n} output path"
+                f"{'s are' if n != 1 else ' is'} claimed by 2+ images — captioning would "
+                "silently mislabel training data. Give the images distinct stems, or drop the "
+                "duplicates, then retry."
+            )
+        ]
+        for sidecar, claimants in plan.collisions.items():
+            names = ", ".join(str(p) for p in claimants)
+            lines.append(f"  {sidecar}  <-  {names}")
+        raise ToolError("\n".join(lines))
+
+    try:
+        manifest: Path | None = None
+        if manifest_path:
+            if "\x00" in manifest_path:
+                raise ValueError("Manifest path must not contain NUL bytes")
+            manifest = _inside(manifest_path, root=root)
+        if manifest is not None:
+            hit = manifest_collides_with_plan(manifest, plan)
+            if hit is not None:
+                raise ToolError(
+                    f"Manifest path collides with sidecar {hit} — pick a .json path "
+                    "that is not a caption sidecar."
+                )
+            if manifest.suffix.lower() != ".json":
+                raise ValueError("Manifest must have a .json extension")
+            if manifest.exists():
+                raise ValueError("Choose a new manifest path")
+        if write_sidecars:
+            for item in plan.items:
+                if item.sidecar is not None:
+                    _inside(item.sidecar, root=root)
+        if out_dir_path is not None:
+            out_dir_path.mkdir(parents=True, exist_ok=True)
+    except (ValueError, OSError) as e:
+        raise _tool_error(e) from None
+
+    return root, out_dir_path, manifest, plan
+
+
 @mcp.tool(
     # Writer: creates .txt sidecars (and an optional JSON manifest), mkdir's
     # out_dir, and can replace existing files (overwrite=True re-captions; the
@@ -252,82 +334,31 @@ def describe_batch(
     if len(image_paths) > 100:
         raise ToolError("Maximum 100 images per batch")
     t0 = time.perf_counter()
-    try:
-        engine._validate_detail(detail)
-        engine._validate_max_new_tokens(max_new_tokens)
-        out_dir_path: Path | None = None
-        if out_dir is not None:
-            if "\x00" in out_dir:
-                raise ValueError("Output directory must not contain NUL bytes")
-            out_dir_path = _inside(out_dir)
-        resolved: list[str] = []
-        for p in image_paths:
-            if not isinstance(p, str) or not p or "\x00" in p:
-                raise ValueError(f"Invalid image path: {p!r}")
-            resolved.append(_image(p))
-    except (ValueError, OSError) as e:
-        raise _tool_error(e) from None
+    root, out_dir_path, manifest, plan = _validate_batch_request(
+        image_paths,
+        detail=detail,
+        max_new_tokens=max_new_tokens,
+        write_sidecars=write_sidecars,
+        out_dir=out_dir,
+        overwrite=overwrite,
+        manifest_path=manifest_path,
+    )
     results: list[dict] = []
     errors: list[dict] = []
     skipped = 0
     image_entries: list[dict] = []
 
-    if write_sidecars:
-        try:
-            collisions = find_sidecar_collisions(resolved, out_dir_path)
-        except (ValueError, OSError) as e:
-            raise _tool_error(e) from None
-        if collisions:
-            n = len(collisions)
-            lines = [
-                (
-                    f"Sidecar collision: {n} output path"
-                    f"{'s are' if n != 1 else ' is'} claimed by 2+ images — captioning would "
-                    "silently mislabel training data. Give the images distinct stems, or drop the "
-                    "duplicates, then retry."
-                )
-            ]
-            for sidecar, claimants in collisions.items():
-                names = ", ".join(str(p) for p in claimants)
-                lines.append(f"  {sidecar}  <-  {names}")
-            raise ToolError("\n".join(lines))
-
-    try:
-        manifest: Path | None = None
-        if manifest_path:
-            if "\x00" in manifest_path:
-                raise ValueError("Manifest path must not contain NUL bytes")
-            manifest = _inside(manifest_path)
-        if manifest is not None:
-            hit = manifest_collides_with_sidecars(manifest, resolved, out_dir_path)
-            if hit is not None:
-                raise ToolError(
-                    f"Manifest path collides with sidecar {hit} — pick a .json path "
-                    "that is not a caption sidecar."
-                )
-            if manifest.suffix.lower() != ".json":
-                raise ValueError("Manifest must have a .json extension")
-            if manifest.exists():
-                raise ValueError("Choose a new manifest path")
-        if write_sidecars:
-            for path in resolved:
-                _inside(sidecar_path_for(path, out_dir_path))
-        if out_dir_path is not None:
-            out_dir_path.mkdir(parents=True, exist_ok=True)
-    except (ValueError, OSError) as e:
-        raise _tool_error(e) from None
-
-    pending = [path for path in resolved if not write_sidecars or overwrite
-               or not sidecar_is_complete(sidecar_path_for(path, out_dir_path))]
-    if pending:
+    if plan.pending:
         _ensure_model()
     try:
-        captions = engine.captions(pending, detail, max_new_tokens)
+        captions = engine.captions(plan.pending, detail, max_new_tokens)
     except ValueError as exc:
         raise _tool_error(exc) from None
-    for path in resolved:
-        sidecar = sidecar_path_for(path, out_dir_path) if write_sidecars else None
-        if path not in pending:
+
+    for item in plan.items:
+        path = str(item.image)
+        sidecar = item.sidecar
+        if item.skip_existing:
             skipped += 1
             results.append({"path": path, "sidecar": str(sidecar), "skipped_existing": True})
             image_entries.append({"image": path, "sidecar": str(sidecar), "status": "skipped_existing"})
@@ -337,15 +368,15 @@ def describe_batch(
             if isinstance(caption, Exception):
                 raise caption
             text = compose_caption(prefix, caption, suffix)
-            item: dict = {"path": path}
+            entry: dict = {"path": path}
             if sidecar is not None:
                 write_sidecar_atomic(sidecar, text)
-                item["sidecar"] = str(sidecar)
-                item["chars"] = len(text)
-                item["preview"] = text if len(text) <= 80 else text[:79] + "…"
+                entry["sidecar"] = str(sidecar)
+                entry["chars"] = len(text)
+                entry["preview"] = text if len(text) <= 80 else text[:79] + "…"
             else:
-                item["caption"] = text
-            results.append(item)
+                entry["caption"] = text
+            results.append(entry)
             image_entries.append({
                 "image": path,
                 "sidecar": str(sidecar) if sidecar is not None else None,
@@ -372,35 +403,30 @@ def describe_batch(
             image_entries.append({"image": path, "sidecar": str(sidecar) if sidecar else None, "status": "failed"})
 
     if manifest is not None:
-        info = engine.status()
+        tokens = max_new_tokens if max_new_tokens is not None else DEFAULT_MAX_NEW_TOKENS
         try:
-            write_batch_manifest(_inside(manifest), {
-                "plain_sight_version": info["plain_sight_version"],
-                "torch_version": info["torch_version"],
-                "transformers_version": info["transformers_version"],
-                "model_id": info["model_id"],
-                "revision_requested": info["revision_requested"],
-                "revision_resolved": info["revision_resolved"],
-                "device": info["device"],
-                "dtype": info["dtype"],
-                "num_beams": info["num_beams"],
-                "detail": detail,
-                "max_new_tokens": max_new_tokens if max_new_tokens is not None else DEFAULT_MAX_NEW_TOKENS,
-                "prefix": prefix,
-                "suffix": suffix,
-                "total": len(resolved),
-                "written": len(results) - skipped,
-                "skipped_existing": skipped,
-                "failed": len(errors),
-                "images": image_entries,
-            })
+            write_batch_manifest(
+                _inside(manifest, root=root),
+                build_batch_manifest_payload(
+                    engine.status(),
+                    detail=detail,
+                    max_new_tokens=tokens,
+                    prefix=prefix,
+                    suffix=suffix,
+                    total=len(plan.items),
+                    written=len(results) - skipped,
+                    skipped_existing=skipped,
+                    failed=len(errors),
+                    images=image_entries,
+                ),
+            )
         except (ValueError, OSError) as exc:
             raise ToolError("Cannot write batch manifest. Check the destination and permissions.") from exc
 
     elapsed = round((time.perf_counter() - t0) * 1000)
     logger.debug("describe_batch completed in %.3fs", elapsed / 1000)
     return {
-        "total": len(resolved),
+        "total": len(plan.items),
         "described": len(results) - skipped,
         "skipped_existing": skipped,
         "errors": len(errors),

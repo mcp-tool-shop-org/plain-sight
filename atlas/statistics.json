@@ -81,12 +81,12 @@
           "tests"
         ]
       },
-      "cohesion": null,
+      "cohesion": 1,
       "cohesionDropped": false,
       "confidence": "low",
       "highWater": null,
       "name": "src",
-      "qualifyingSourceCommits": 13,
+      "qualifyingSourceCommits": 14,
       "rebaseline": null
     },
     {
@@ -102,7 +102,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "tests",
-      "qualifyingSourceCommits": 8,
+      "qualifyingSourceCommits": 9,
       "rebaseline": null
     }
   ],
@@ -110,13 +110,18 @@
     "definition": "commits is how many commits in the window touch the file, including merges and commits dropped from coupling. lines is added plus deleted in those commits.",
     "files": [
       {
-        "commits": 11,
-        "lines": 298,
+        "commits": 1,
+        "lines": 19,
+        "path": ".github/dependabot.yml"
+      },
+      {
+        "commits": 12,
+        "lines": 355,
         "path": ".github/workflows/ci.yml"
       },
       {
-        "commits": 1,
-        "lines": 50,
+        "commits": 2,
+        "lines": 75,
         "path": ".github/workflows/pages.yml"
       },
       {
@@ -133,6 +138,11 @@
         "commits": 3,
         "lines": 125,
         "path": "CHANGELOG.md"
+      },
+      {
+        "commits": 1,
+        "lines": 68,
+        "path": "CONTRIBUTING.md"
       },
       {
         "commits": 1,
@@ -165,8 +175,8 @@
         "path": "README.ja.md"
       },
       {
-        "commits": 5,
-        "lines": 388,
+        "commits": 7,
+        "lines": 390,
         "path": "README.md"
       },
       {
@@ -185,8 +195,8 @@
         "path": "SCORECARD.md"
       },
       {
-        "commits": 2,
-        "lines": 55,
+        "commits": 3,
+        "lines": 71,
         "path": "SECURITY.md"
       },
       {
@@ -195,28 +205,28 @@
         "path": "SHIP_GATE.md"
       },
       {
-        "commits": 5,
-        "lines": 164,
+        "commits": 6,
+        "lines": 197,
         "path": "atlas/README.md"
       },
       {
-        "commits": 1,
-        "lines": 22,
+        "commits": 2,
+        "lines": 26,
         "path": "atlas/boundaries.yaml"
       },
       {
-        "commits": 5,
-        "lines": 441,
+        "commits": 6,
+        "lines": 588,
         "path": "atlas/page.json"
       },
       {
-        "commits": 5,
-        "lines": 561,
+        "commits": 6,
+        "lines": 635,
         "path": "atlas/statistics.json"
       },
       {
-        "commits": 5,
-        "lines": 2756,
+        "commits": 6,
+        "lines": 3447,
         "path": "atlas/structure.json"
       },
       {
@@ -225,8 +235,18 @@
         "path": "codecov.yml"
       },
       {
-        "commits": 6,
-        "lines": 55,
+        "commits": 1,
+        "lines": 1,
+        "path": "fuzz/__init__.py"
+      },
+      {
+        "commits": 1,
+        "lines": 308,
+        "path": "fuzz/fuzz_plain_sight.py"
+      },
+      {
+        "commits": 7,
+        "lines": 63,
         "path": "pyproject.toml"
       },
       {
@@ -235,13 +255,13 @@
         "path": "site/astro.config.mjs"
       },
       {
-        "commits": 5,
-        "lines": 15899,
+        "commits": 6,
+        "lines": 17259,
         "path": "site/package-lock.json"
       },
       {
-        "commits": 2,
-        "lines": 24,
+        "commits": 3,
+        "lines": 34,
         "path": "site/package.json"
       },
       {
@@ -255,8 +275,8 @@
         "path": "site/src/content.config.ts"
       },
       {
-        "commits": 2,
-        "lines": 114,
+        "commits": 3,
+        "lines": 116,
         "path": "site/src/content/docs/handbook/configuration.md"
       },
       {
@@ -300,8 +320,8 @@
         "path": "site/src/styles/global.css"
       },
       {
-        "commits": 1,
-        "lines": 5,
+        "commits": 2,
+        "lines": 12,
         "path": "site/src/styles/starlight-custom.css"
       },
       {
@@ -330,29 +350,34 @@
         "path": "src/plain_sight/assets/selftest/knight.png"
       },
       {
-        "commits": 7,
-        "lines": 510,
+        "commits": 9,
+        "lines": 531,
         "path": "src/plain_sight/cli.py"
       },
       {
-        "commits": 5,
-        "lines": 486,
+        "commits": 7,
+        "lines": 649,
         "path": "src/plain_sight/engine.py"
       },
       {
-        "commits": 7,
-        "lines": 558,
+        "commits": 9,
+        "lines": 767,
         "path": "src/plain_sight/server.py"
       },
       {
-        "commits": 3,
-        "lines": 141,
+        "commits": 5,
+        "lines": 173,
         "path": "src/plain_sight/sidecars.py"
       },
       {
-        "commits": 2,
-        "lines": 85,
+        "commits": 4,
+        "lines": 92,
         "path": "tests/conftest.py"
+      },
+      {
+        "commits": 1,
+        "lines": 158,
+        "path": "tests/test_batch_boundaries.py"
       },
       {
         "commits": 2,
@@ -360,9 +385,19 @@
         "path": "tests/test_dogfood.py"
       },
       {
-        "commits": 9,
-        "lines": 1093,
+        "commits": 11,
+        "lines": 1113,
         "path": "tests/test_edge_cases.py"
+      },
+      {
+        "commits": 1,
+        "lines": 159,
+        "path": "tests/test_fuzz_corpus.py"
+      },
+      {
+        "commits": 1,
+        "lines": 3459,
+        "path": "uv.lock"
       },
       {
         "commits": 4,
@@ -375,9 +410,9 @@
     "level": "low",
     "reason": "fewer than 25 source files reach 10 revisions in the window"
   },
-  "generatedAt": "2026-12-08T11:38:17.971Z",
+  "generatedAt": "2027-01-02T05:21:06.162Z",
   "generatedFrom": {
-    "commit": "134dee7e24022d2b7f965a241dae86baa35c2f4f"
+    "commit": "9b7ee886f2b7befcb51e4ef456033caa760d8703"
   },
   "packageImports": {
     "filesWithLeftOutImports": 0,
@@ -387,9 +422,17 @@
     "namesLeftOut": {},
     "namesLeftOutOmitted": 0
   },
-  "pairs": [],
+  "pairs": [
+    {
+      "a": "src/plain_sight/cli.py",
+      "b": "src/plain_sight/engine.py",
+      "either": 8,
+      "shared": 4,
+      "strength": 0.5
+    }
+  ],
   "parameters": {
-    "appliedChangesetLimit": 14.5,
+    "appliedChangesetLimit": 15.75,
     "changeset": 50,
     "changesetFraction": 0.25,
     "cohesionDrop": 0.2,
@@ -398,16 +441,16 @@
     "floor": "fallen",
     "floorHeld": false,
     "floorTrigger": "revision-depth",
-    "headDate": "2026-12-07T09:36:08-05:00",
-    "inScopeFiles": 58,
+    "headDate": "2026-12-30T00:15:54-05:00",
+    "inScopeFiles": 63,
     "pinnedStart": null,
     "priorFloor": "fallen",
-    "qualifyingCommits": 37,
+    "qualifyingCommits": 39,
     "qualifyingMinimum": 30,
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-06-10T14:36:08.000Z",
+    "since": "2026-07-03T05:15:54.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",

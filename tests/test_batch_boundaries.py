@@ -65,6 +65,7 @@ def adapter(monkeypatch):
         AutoProcessor=backend, AutoModelForImageTextToText=backend, __version__="local",
     ))
     monkeypatch.setattr(server, "engine", Florence2Engine(device="cpu", dtype="float16", revision=" "))
+    monkeypatch.setenv("PLAIN_SIGHT_DEVICE", "cpu")
     monkeypatch.setenv("PLAIN_SIGHT_BATCH_SIZE", "2")
     return backend
 

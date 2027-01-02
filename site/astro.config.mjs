@@ -14,9 +14,12 @@ export default defineConfig({
         'An AI says what it sees — local Florence-2 image describer: MCP server + CLI.',
       logo: {
         src: './src/assets/logo.png',
-        alt: 'plain-sight',
-        href: '/plain-sight/',
+        alt: '',
         replacesTitle: false,
+      },
+      components: {
+        Search: './src/components/Search.astro',
+        MarkdownContent: './src/components/MarkdownContent.astro',
       },
       disable404Route: true,
       social: [

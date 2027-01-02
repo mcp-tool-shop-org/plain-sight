@@ -335,14 +335,71 @@ class Florence2Engine:
                 for row, image in zip(rows, images, strict=True)
             ]
 
+    @staticmethod
+    def _is_oom(exc: BaseException) -> bool:
+        return (
+            isinstance(exc, MemoryError)
+            or exc.__class__.__name__ == "OutOfMemoryError"
+            or "out of memory" in str(exc).lower()
+        )
+
+    def _clear_cuda_cache(self) -> None:
+        if self.device.startswith("cuda") and torch.cuda.is_available():
+            try:
+                torch.cuda.empty_cache()
+            except (RuntimeError, AttributeError) as exc:  # pragma: no cover
+                logger.debug("torch.cuda.empty_cache() skipped: %s", exc)
+
+    def _generate_group_isolated(
+        self, images: list[Image.Image], task: str, tokens: int
+    ) -> tuple[list[str | Exception], bool]:
+        """Run one batch with OOM cache cleanup and per-image error isolation.
+
+        Returns ``(outputs, hit_oom)``. When a multi-image batch fails (OOM or
+        a single corrupt/mismatched image breaking processor collation), clears
+        CUDA cache on OOM and retries each image individually so good images in
+        the group still succeed.
+        """
+        if not images:
+            return [], False
+        try:
+            return list(self._generate_many(images, task, tokens)), False
+        except (ValueError, RuntimeError, MemoryError, OSError) as exc:
+            if self._load_failed:
+                raise
+            hit_oom = self._is_oom(exc)
+            if hit_oom:
+                self._clear_cuda_cache()
+            if len(images) == 1:
+                return [exc], hit_oom
+            logger.warning(
+                "Batch of %d failed (%s); retrying images individually for isolation",
+                len(images),
+                exc,
+            )
+            isolated: list[str | Exception] = []
+            for image in images:
+                try:
+                    isolated.append(self._generate_many([image], task, tokens)[0])
+                except (ValueError, RuntimeError, MemoryError, OSError) as item_exc:
+                    if self._is_oom(item_exc):
+                        hit_oom = True
+                        self._clear_cuda_cache()
+                    isolated.append(item_exc)
+            return isolated, hit_oom
+
     def captions(self, paths, detail, max_new_tokens):
         """Yield text or per-image errors in input order, with one batch of lookahead."""
-        size = int(os.environ.get("PLAIN_SIGHT_BATCH_SIZE", "4"))
+        raw_size = os.environ.get("PLAIN_SIGHT_BATCH_SIZE", "4")
+        try:
+            size = int(raw_size)
+        except (ValueError, TypeError) as exc:
+            raise ValueError("PLAIN_SIGHT_BATCH_SIZE must be an integer between 1 and 16") from exc
         if not 1 <= size <= 16:
             raise ValueError("PLAIN_SIGHT_BATCH_SIZE must be between 1 and 16")
         task = self._validate_detail(detail)
         tokens = self._validate_max_new_tokens(max_new_tokens)
-        return self._caption_groups(paths, size, detail, task, tokens)
+        return self._caption_groups(list(paths), size, detail, task, tokens)
 
     def _caption_groups(self, paths, size, detail, task, tokens):
         if not paths:
@@ -354,6 +411,8 @@ class Florence2Engine:
                 except (ValueError, RuntimeError, MemoryError, OSError) as exc:
                     if self._load_failed:
                         raise
+                    if self._is_oom(exc):
+                        self._clear_cuda_cache()
                     yield exc
             return
         self._ensure_loaded()
@@ -365,20 +424,34 @@ class Florence2Engine:
                 return exc
 
         with ThreadPoolExecutor(max_workers=2) as pool:
-            pending = [pool.submit(decode, p) for p in paths[:size]]
-            for i in range(size, len(paths) + size, size):
-                group = [f.result() for f in pending]
-                pending = [pool.submit(decode, p) for p in paths[i:i + size]]
-                images = [x for x in group if isinstance(x, Image.Image)]
-                try:
-                    texts = iter(self._generate_many(images, task, tokens) if images else [])
-                except (ValueError, RuntimeError, MemoryError, OSError) as exc:
-                    texts = iter([exc] * len(images))
-                finally:
-                    for image in images:
-                        image.close()
-                for item in group:
-                    yield item if isinstance(item, Exception) else next(texts)
+            current_size = size
+            cursor = min(current_size, len(paths))
+            pending = [pool.submit(decode, p) for p in paths[:cursor]]
+            try:
+                while pending:
+                    group = [f.result() for f in pending]
+                    next_end = min(cursor + current_size, len(paths))
+                    pending = [pool.submit(decode, p) for p in paths[cursor:next_end]]
+                    cursor = next_end
+                    images = [x for x in group if isinstance(x, Image.Image)]
+                    try:
+                        outputs, hit_oom = self._generate_group_isolated(images, task, tokens)
+                    finally:
+                        for image in images:
+                            image.close()
+                    if hit_oom and current_size > 1:
+                        current_size = max(1, current_size // 2)
+                    texts = iter(outputs)
+                    for item in group:
+                        yield item if isinstance(item, Exception) else next(texts)
+            finally:
+                for fut in pending:
+                    if not fut.cancel() and fut.done() and not fut.cancelled():
+                        if fut.exception() is not None:
+                            continue
+                        val = fut.result()
+                        if isinstance(val, Image.Image):
+                            val.close()
 
     def describe(
         self,
